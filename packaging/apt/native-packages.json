@@ -1,4 +1,22 @@
 {
   "schemaVersion": 2,
-  "packages": []
+  "packages": [
+    {
+      "suite": "bookworm",
+      "name": "gaia-gstreamer-webrtchttp-compat",
+      "version": "0.11.4-4",
+      "architecture": "arm64",
+      "gstreamer": "1.22",
+      "element": "whipsink",
+      "context": "packaging/raspberry-pi/bookworm",
+      "sourceUrl": "https://static.crates.io/crates/gst-plugin-webrtchttp/gst-plugin-webrtchttp-0.11.4.crate",
+      "sourceSha256": "123ec9a76ff10c55b74e270f74c265182b319fe759f22bd37c9f50ceb89a5e07",
+      "sha256": "e99f323c5ef8cad34cf54116569f02a4678bee2bb3d780059ffd1730c64c9a16",
+      "sourceRelease": "native-bookworm-v0.11.4-4",
+      "sourceCommit": "dcebdc13c967ba2536526753c2ea0994317e5887",
+      "sourceWorkflow": "native-release.yml",
+      "sourceWorkflowRef": "refs/heads/main",
+      "reuseInputSha256": "59624f0d40c40bf721e4f0330df8240065f6c189622d4868d1314f75951e49f7"
+    }
+  ]
 }
