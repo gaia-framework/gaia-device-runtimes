@@ -43,13 +43,12 @@ jobs:
         env:
           OPERATION: ${{ inputs.operation || 'prepare' }}
           REVIEWED_SHA: ${{ inputs.reviewed_sha }}
-          PUBLIC: ${{ toJSON(github.event.repository.private) == 'false' }}
           LAUNCH: ${{ vars.PUBLIC_RELEASE_ENABLED == 'true' && vars.NPM_PUBLISH_ENABLED == 'true' }}
         run: |
           set -euo pipefail
           if [[ "$OPERATION" == publish ]]; then
-            [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$PUBLIC" == true && "$LAUNCH" == true && "$REVIEWED_SHA" == "$GITHUB_SHA" ]] || {
-              echo "::error::Publication requires a public official repo, both launch flags, and the exact reviewed main SHA."
+            [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$LAUNCH" == true && "$REVIEWED_SHA" == "$GITHUB_SHA" ]] || {
+              echo "::error::Publication requires the official repo, both launch flags, and the exact reviewed main SHA."
               exit 1
             }
           elif [[ "$OPERATION" == prepare ]]; then
@@ -90,8 +89,6 @@ jobs:
       - run: corepack enable
 
       - run: yarn install --immutable
-        env:
-          YARN_NPM_AUTH_TOKEN: ${{ github.event_name == 'push' && toJSON(github.event.repository.private) == 'true' && secrets.NPM_READ_TOKEN || '' }}
 
       - name: Prepare a reviewed version change without publishing
         id: changesets
@@ -144,7 +141,7 @@ jobs:
             [.[].jobs[]] as $jobs |
             ($jobs | all(.conclusion == "success")) and
             ([$jobs[] | select(.name == "runtime-packages") | .steps[] |
-              select(.name == "Confirm public anonymous runtime validation" and .conclusion == "success")] | length == 1) and
+              select(.name == "Confirm anonymous runtime validation" and .conclusion == "success")] | length == 1) and
             (["select-validation","runtime-packages","firmware","Apt repository (bookworm)","Apt repository (trixie)","Credential-free source checks"]
              - [$jobs[].name] | length == 0)'
 

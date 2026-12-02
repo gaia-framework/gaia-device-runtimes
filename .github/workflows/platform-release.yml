@@ -36,7 +36,7 @@ jobs:
       - name: Check the reviewed dispatch
         env:
           ELIGIBLE: ${{ github.repository == 'gaia-framework/gaia-device-runtimes' && github.ref == 'refs/heads/main' && inputs.reviewed_sha == github.sha }}
-          CAN_PUBLISH: ${{ !github.event.repository.private && vars.PUBLIC_RELEASE_ENABLED == 'true' && vars.PLATFORM_RELEASE_ENABLED == 'true' }}
+          CAN_PUBLISH: ${{ vars.PUBLIC_RELEASE_ENABLED == 'true' && vars.PLATFORM_RELEASE_ENABLED == 'true' }}
           PUBLISH: ${{ inputs.publish }}
         run: |
           [[ "$ELIGIBLE" == true ]] || { echo "::error::Select the reviewed official main commit."; exit 1; }
@@ -68,7 +68,7 @@ jobs:
             [.[].jobs[]] as $jobs |
             [$jobs[] | select(.conclusion == "success") | .name] as $passed |
             ([$jobs[] | select(.name == "runtime-packages") | .steps[] |
-              select(.name == "Confirm public anonymous runtime validation" and .conclusion == "success")] | length == 1) and
+              select(.name == "Confirm anonymous runtime validation" and .conclusion == "success")] | length == 1) and
             (["runtime-packages", "firmware", "Apt repository (bookworm)", "Apt repository (trixie)"] - $passed) == []'
           git switch -C main "$GITHUB_SHA"
           "$GITVERSION_PATH/dotnet-gitversion" /config GitVersion.yml /nonormalize /nocache /output json > "$RUNNER_TEMP/version.json"
@@ -95,7 +95,7 @@ jobs:
     needs: [verify, verify-apt]
     if: >-
       inputs.publish && github.repository == 'gaia-framework/gaia-device-runtimes' &&
-      github.ref == 'refs/heads/main' && !github.event.repository.private &&
+      github.ref == 'refs/heads/main' &&
       vars.PUBLIC_RELEASE_ENABLED == 'true' && vars.PLATFORM_RELEASE_ENABLED == 'true'
     runs-on: ubuntu-24.04
     environment: platform-release

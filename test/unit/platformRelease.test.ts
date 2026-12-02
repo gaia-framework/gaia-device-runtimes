@@ -33,7 +33,6 @@ describe("overall runtime release", () => {
     const base = `https://api.github.com/repos/${repository}`;
     let ref: { object: { sha: string; type: string } } | undefined;
     let release: { name: string; body: string; make_latest: string } | undefined;
-    let privateRepo = false;
     let main = sha;
     const writes: string[] = [];
     t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
@@ -55,7 +54,6 @@ describe("overall runtime release", () => {
         return respond({ ...release, draft: false, prerelease: false, html_url: base + "/releases/tag/v1.0.0" });
       }
       switch (endpoint) {
-        case "": return respond({ private: privateRepo });
         case "/git/ref/heads/main": return respond({ object: { sha: main } });
         case "/git/ref/tags/v1.0.0": return respond(ref);
         case "/releases/tags/v1.0.0": return respond(release && { ...release, draft: false, prerelease: false, html_url: base + endpoint });
@@ -75,10 +73,8 @@ describe("overall runtime release", () => {
     ref = { object: { sha: other, type: "commit" } };
     await assert.rejects(run, /Conflicting tag/);
     main = other;
-    await assert.rejects(run, /current public main/);
+    await assert.rejects(run, /current main/);
     main = sha;
-    privateRepo = true;
-    await assert.rejects(run, /current public main/);
     process.env.GITHUB_REPOSITORY = "fork/gaia-device-runtimes";
     await assert.rejects(run, /official main/);
     assert.equal(writes.length, 3);

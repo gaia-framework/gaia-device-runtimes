@@ -89,8 +89,6 @@ jobs:
         run: corepack enable
 
       - name: Install dependencies
-        env:
-          YARN_NPM_AUTH_TOKEN: ${{ github.repository == 'gaia-framework/gaia-device-runtimes' && github.event_name == 'push' && toJSON(github.event.repository.private) == 'true' && github.ref == 'refs/heads/main' && secrets.NPM_READ_TOKEN || '' }}
         run: |
           yarn install --immutable || { echo "::error::Immutable dependency install failed. Package validation is blocked."; exit 1; }
 
@@ -111,9 +109,9 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-      - name: Confirm public anonymous runtime validation
-        if: github.repository == 'gaia-framework/gaia-device-runtimes' && toJSON(github.event.repository.private) == 'false' && github.ref == 'refs/heads/main'
-        run: echo "All runtime checks passed on public main without a dependency credential."
+      - name: Confirm anonymous runtime validation
+        if: github.repository == 'gaia-framework/gaia-device-runtimes' && github.ref == 'refs/heads/main'
+        run: echo "All runtime checks passed on official main without a dependency credential."
 
   firmware:
     needs: select-validation
@@ -135,8 +133,6 @@ jobs:
       - name: Install firmware dependencies
         run: |
           yarn install --immutable || { echo "::error::Immutable dependency install failed. Firmware validation is blocked."; exit 1; }
-        env:
-          YARN_NPM_AUTH_TOKEN: ${{ github.repository == 'gaia-framework/gaia-device-runtimes' && github.event_name == 'push' && toJSON(github.event.repository.private) == 'true' && github.ref == 'refs/heads/main' && secrets.NPM_READ_TOKEN || '' }}
 
       - run: yarn firmware:check
 
