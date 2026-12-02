@@ -1,0 +1,10 @@
+ARG SUITE=trixie
+FROM node:24.22.1-${SUITE}-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    apt-utils dpkg-dev git gnupg gpgv ca-certificates tar \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /work
+
+CMD ["node", "--test", "test/integration/apt/repository.integration.ts"]

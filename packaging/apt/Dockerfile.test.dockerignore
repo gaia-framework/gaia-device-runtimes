@@ -1,0 +1,2 @@
+# The test image only installs tools; CI mounts the source read-only at runtime.
+**

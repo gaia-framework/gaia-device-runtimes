@@ -1,0 +1,63 @@
+{
+  "name": "@gaia-framework/raspberry-pi-runtime",
+  "version": "1.0.0",
+  "description": "Official GAIA Raspberry Pi connected-device runtime",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js"
+    },
+    "./testing": {
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js",
+      "require": "./dist/testing.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*"
+  ],
+  "scripts": {
+    "build": "tsc && node scripts/copy-assets.ts",
+    "test": "yarn build && yarn test:built",
+    "test:built": "node --test \"dist/**/*.test.js\""
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "peerDependencies": {
+    "@gaia-framework/action-executor-core": ">=1.2.0 <2",
+    "@gaia-framework/device-runtime-core": ">=1.3.0 <2",
+    "@gaia-framework/local-agent": ">=1.5.5 <2",
+    "serialport": "^13.0.0"
+  },
+  "peerDependenciesMeta": {
+    "serialport": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@gaia-framework/action-executor-core": "1.2.1",
+    "@gaia-framework/device-runtime-core": "1.3.1",
+    "@gaia-framework/local-agent": "1.5.6",
+    "@types/node": "24.13.2",
+    "serialport": "13.0.0",
+    "typescript": "5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gaia-framework/gaia-device-runtimes.git",
+    "directory": "packages/raspberry-pi-runtime"
+  },
+  "bugs": {
+    "url": "https://github.com/gaia-framework/gaia-device-runtimes/issues"
+  }
+}

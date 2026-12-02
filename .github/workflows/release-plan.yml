@@ -1,0 +1,194 @@
+name: npm release PR and publication
+
+on:
+  push:
+    branches: [main]
+
+  workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: Exact reviewed main commit (required for publish)
+        type: string
+        required: false
+      operation:
+        description: Prepare a draft release PR or publish the reviewed plan
+        type: choice
+        default: prepare
+        options: [prepare, publish]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-release-planning
+  cancel-in-progress: false
+
+jobs:
+  select:
+    if: >-
+      github.repository == 'gaia-framework/gaia-device-runtimes' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || vars.NPM_RELEASE_AUTOMATION_ENABLED == 'true')
+    runs-on: ubuntu-24.04
+
+    outputs:
+      operation: ${{ steps.mode.outputs.operation }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Select draft preparation or explicitly approved publication
+        id: mode
+        env:
+          OPERATION: ${{ inputs.operation || 'prepare' }}
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+          PUBLIC: ${{ toJSON(github.event.repository.private) == 'false' }}
+          LAUNCH: ${{ vars.PUBLIC_RELEASE_ENABLED == 'true' && vars.NPM_PUBLISH_ENABLED == 'true' }}
+        run: |
+          set -euo pipefail
+          if [[ "$OPERATION" == publish ]]; then
+            [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$PUBLIC" == true && "$LAUNCH" == true && "$REVIEWED_SHA" == "$GITHUB_SHA" ]] || {
+              echo "::error::Publication requires a public official repo, both launch flags, and the exact reviewed main SHA."
+              exit 1
+            }
+          elif [[ "$OPERATION" == prepare ]]; then
+            pending=$(node --input-type=module -e "
+              import fs from 'node:fs';
+              const pending = fs.readdirSync('.changeset').some(n => n.endsWith('.md') && n !== 'README.md');
+              const exit = fs.existsSync('.changeset/pre.json') && JSON.parse(fs.readFileSync('.changeset/pre.json')).mode === 'exit';
+              console.log(pending || exit);")
+            if [[ "$pending" == false ]]; then
+              echo "No pending Changesets; existing reviewed plan is retained."
+              exit 0
+            fi
+          else
+            exit 1
+          fi
+          echo "operation=$OPERATION" >> "$GITHUB_OUTPUT"
+
+  version:
+    needs: select
+    if: needs.select.outputs.operation == 'prepare'
+    runs-on: ubuntu-24.04
+
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.22.1'
+          package-manager-cache: false
+
+      - run: corepack enable
+
+      - run: yarn install --immutable
+        env:
+          YARN_NPM_AUTH_TOKEN: ${{ github.event_name == 'push' && toJSON(github.event.repository.private) == 'true' && secrets.NPM_READ_TOKEN || '' }}
+
+      - name: Prepare a reviewed version change without publishing
+        id: changesets
+        uses: changesets/action/version@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          script: yarn release:version
+          pr-title: Prepare npm runtime releases
+          pr-base-branch: main
+          pr-draft: create
+          commit-message: Prepare npm runtime releases
+
+      # Validate generated branches without waiting for bot-PR workflow approval.
+      - name: Dispatch CI for the generated release PR
+        if: steps.changesets.outputs.pr-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.changesets.outputs.pr-number }}
+        run: |
+          branch="$(gh pr view "$PR_NUMBER" --json headRefName --jq .headRefName)"
+          gh workflow run ci.yml --ref "$branch"
+
+  plan:
+    needs: select
+    if: needs.select.outputs.operation == 'publish'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+
+    outputs:
+      runtimes: ${{ steps.plan.outputs.runtimes }}
+      has_runtimes: ${{ steps.plan.outputs.has_runtimes }}
+      host: ${{ steps.plan.outputs.host }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Require complete CI on this exact main revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          run=$(gh api "repos/$GH_REPO/actions/workflows/ci.yml/runs?branch=main&head_sha=$GITHUB_SHA" \
+            --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")] | first | select(.conclusion == "success") | .id // empty')
+          [[ "$run" =~ ^[0-9]+$ ]] || { echo "::error::No successful current main CI run."; exit 1; }
+          gh api --paginate --slurp "repos/$GH_REPO/actions/runs/$run/jobs?filter=latest" | jq -e '
+            [.[].jobs[]] as $jobs |
+            ($jobs | all(.conclusion == "success")) and
+            ([$jobs[] | select(.name == "runtime-packages") | .steps[] |
+              select(.name == "Confirm public anonymous runtime validation" and .conclusion == "success")] | length == 1) and
+            (["select-validation","runtime-packages","firmware","Apt repository (bookworm)","Apt repository (trixie)","Credential-free source checks"]
+             - [$jobs[].name] | length == 0)'
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.22.1'
+          package-manager-cache: false
+
+      - run: corepack enable
+
+      - run: yarn install --immutable
+
+      - id: plan
+        run: node scripts/release/prepare-npm-release.ts publish-targets >> "$GITHUB_OUTPUT"
+
+  runtimes:
+    needs: plan
+    if: needs.plan.outputs.has_runtimes == 'true'
+
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.plan.outputs.runtimes) }}
+
+    permissions:
+      contents: write
+      id-token: write
+
+    uses: ./.github/workflows/release.yml
+    with:
+      reviewed_sha: ${{ inputs.reviewed_sha }}
+      package: ${{ matrix.package }}
+
+  host:
+    needs: [plan, runtimes]
+    if: >-
+      !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.host == 'true' &&
+      (needs.runtimes.result == 'success' || (needs.plan.outputs.has_runtimes == 'false' && needs.runtimes.result == 'skipped'))
+
+    permissions:
+      contents: write
+      id-token: write
+
+    uses: ./.github/workflows/release.yml
+    with:
+      reviewed_sha: ${{ inputs.reviewed_sha }}
+      package: device-runtime-host

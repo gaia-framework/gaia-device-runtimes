@@ -1,0 +1,11 @@
+workflow: GitHubFlow/v1
+next-version: v1.0.0
+tag-prefix: 'v'
+strategies:
+  - ConfiguredNextVersion
+  - TaggedCommit
+branches:
+  main:
+    mode: ContinuousDeployment
+    label: ''
+    increment: Patch

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "releases": [
+    {
+      "key": "raspberry-pi-runtime",
+      "name": "@gaia-framework/raspberry-pi-runtime",
+      "from": "0.0.0",
+      "version": "1.0.0"
+    },
+    {
+      "key": "arduino-serial-runtime",
+      "name": "@gaia-framework/arduino-serial-runtime",
+      "from": "0.0.0",
+      "version": "1.0.0"
+    },
+    {
+      "key": "device-runtime-host",
+      "name": "@gaia-framework/device-runtime-host",
+      "from": "0.0.0",
+      "version": "1.0.0"
+    }
+  ]
+}

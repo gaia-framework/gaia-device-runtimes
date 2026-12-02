@@ -1,0 +1,42 @@
+name: Public native apt acceptance
+
+on:
+  workflow_call:
+    inputs:
+      component:
+        type: string
+        required: true
+
+  workflow_dispatch:
+    inputs:
+      component:
+        description: Public archive component to qualify
+        type: choice
+        default: testing
+        options: [testing, main]
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Public apt (${{ matrix.suite }})
+    runs-on: ubuntu-24.04-arm
+
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [bookworm, trixie]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.22.1'
+
+      - name: Install and validate the exact native release through public HTTPS
+        env:
+          COMPONENT: ${{ inputs.component }}
+          SUITE: ${{ matrix.suite }}
+        run: node test/acceptance/native-packages/publicApt.acceptance.ts "$COMPONENT" "$SUITE"

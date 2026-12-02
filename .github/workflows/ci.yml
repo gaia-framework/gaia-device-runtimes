@@ -1,0 +1,219 @@
+name: CI
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches: ['**']
+
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apt-repository:
+    name: Apt repository (${{ matrix.suite }})
+    runs-on: ubuntu-24.04
+
+    strategy:
+      matrix:
+        suite: [bookworm, trixie]
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build credential-free Debian test environment
+        run: docker build -f packaging/apt/Dockerfile.test --build-arg SUITE=${{ matrix.suite }} -t gaia-apt-test .
+
+      - name: Test signing, indexes, installation, upgrades, rollback and rejection
+        run: docker run --rm --mount type=bind,source="$PWD",target=/work,readonly gaia-apt-test
+
+  select-validation:
+    runs-on: ubuntu-24.04
+
+    permissions:
+      contents: read
+      pull-requests: read
+
+    outputs:
+      run_tests: ${{ steps.select.outputs.run_tests }}
+
+    steps:
+      - name: Select branch or pull-request validation
+        id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_tests=true
+
+          # Open PRs validate the merge result; avoid repeating their full suite on push.
+          if [[ "$EVENT_NAME" == "push" && "$BRANCH_NAME" != "main" ]]; then
+            open_pr_count=$(gh pr list --state open --head "$BRANCH_NAME" \
+              --json isCrossRepository --jq '[.[] | select(.isCrossRepository == false)] | length')
+
+            if (( open_pr_count > 0 )); then
+              run_tests=false
+            fi
+          fi
+
+          echo "run_tests=$run_tests" >> "$GITHUB_OUTPUT"
+
+  runtime-packages:
+    needs: select-validation
+    if: needs.select-validation.outputs.run_tests == 'true'
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.22.1'
+          package-manager-cache: false
+
+      - name: Enable Yarn 4.12
+        run: corepack enable
+
+      - name: Install dependencies
+        env:
+          YARN_NPM_AUTH_TOKEN: ${{ github.repository == 'gaia-framework/gaia-device-runtimes' && github.event_name == 'push' && toJSON(github.event.repository.private) == 'true' && github.ref == 'refs/heads/main' && secrets.NPM_READ_TOKEN || '' }}
+        run: |
+          yarn install --immutable || { echo "::error::Immutable dependency install failed. Package validation is blocked."; exit 1; }
+
+      - name: Build, type-check and test runtime packages and tooling
+        run: yarn test
+
+      - name: Validate the generated npm release plan when present
+        run: node scripts/release/prepare-npm-release.ts outputs
+
+      - name: Test Pi MQTT transport with a disposable TLS broker
+        run: node --test test/integration/raspberry-pi/piMqtt.integration.ts
+
+      - name: Upload packed archives
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: runtime-package-archives
+          path: out/package-inspection/*.tgz
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Confirm public anonymous runtime validation
+        if: github.repository == 'gaia-framework/gaia-device-runtimes' && toJSON(github.event.repository.private) == 'false' && github.ref == 'refs/heads/main'
+        run: echo "All runtime checks passed on public main without a dependency credential."
+
+  firmware:
+    needs: select-validation
+    if: needs.select-validation.outputs.run_tests == 'true'
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.22.1'
+          package-manager-cache: false
+
+      - run: corepack enable
+
+      - name: Install firmware dependencies
+        run: |
+          yarn install --immutable || { echo "::error::Immutable dependency install failed. Firmware validation is blocked."; exit 1; }
+        env:
+          YARN_NPM_AUTH_TOKEN: ${{ github.repository == 'gaia-framework/gaia-device-runtimes' && github.event_name == 'push' && toJSON(github.event.repository.private) == 'true' && github.ref == 'refs/heads/main' && secrets.NPM_READ_TOKEN || '' }}
+
+      - run: yarn firmware:check
+
+      - run: yarn firmware:generate
+
+      - name: Install pinned Arduino CLI
+        env:
+          ARDUINO_CLI_VERSION: '1.5.0'
+          ARDUINO_CLI_SHA256: f4e49fb6f5d6a043f7df792ef057143c542140508081aaa52d214a9ab33141c8
+        run: |
+          set -euo pipefail
+
+          destination="$RUNNER_TEMP/arduino-cli"
+          archive="$RUNNER_TEMP/arduino-cli.tar.gz"
+          mkdir -p "$destination"
+
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/arduino/arduino-cli/releases/download/v${ARDUINO_CLI_VERSION}/arduino-cli_${ARDUINO_CLI_VERSION}_Linux_64bit.tar.gz" \
+            --output "$archive"
+          printf '%s  %s\n' "$ARDUINO_CLI_SHA256" "$archive" | sha256sum --check --strict
+
+          tar --extract --gzip --file "$archive" --directory "$destination" arduino-cli
+          echo "$destination" >> "$GITHUB_PATH"
+          "$destination/arduino-cli" version
+
+      - name: Install Arduino toolchain
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:renesas_uno@1.6.0
+          arduino-cli lib install ArduinoJson@6.21.5
+
+      - name: Compile acceptance firmware
+        run: |
+          arduino-cli compile --fqbn arduino:renesas_uno:unor4wifi out/firmware/workbench-uno
+          arduino-cli compile --fqbn arduino:renesas_uno:unor4wifi out/firmware/workbench-uno-serial
+          arduino-cli compile --fqbn arduino:renesas_uno:unor4wifi out/firmware/event-queue-recovery
+
+  policy:
+    name: Credential-free source checks
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scan the full source tree with Gitleaks
+        env:
+          GITLEAKS_CONFIG_TOML: |
+            [extend]
+            useDefault = true
+        run: |
+          docker run --rm --network=none --env GITLEAKS_CONFIG_TOML \
+            --mount type=bind,source="$PWD",target=/src,readonly \
+            ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            dir /src --redact=100 --no-banner --ignore-gitleaks-allow --gitleaks-ignore-path=/dev/null
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.22.1'
+          package-manager-cache: false
+
+      - name: Check PR additions against the actual merge base
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git show "$BASE:scripts/ci/check-contribution.ts" > "$RUNNER_TEMP/check-contribution.ts"
+          node "$RUNNER_TEMP/check-contribution.ts" "$BASE" "$HEAD"
+
+      - name: Compile Python helpers and check packaging scripts
+        run: |
+          python3 -m py_compile \
+            packages/raspberry-pi-runtime/src/camera/rpicamWhipPublisherHelper.py \
+            packages/raspberry-pi-runtime/src/hardware/pi-gpiod-helper.py
+          sudo apt-get update
+          sudo apt-get install -y shellcheck
+          find packaging -type f -name '*.sh' -print0 | xargs -0 shellcheck
