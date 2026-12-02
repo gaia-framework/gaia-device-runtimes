@@ -36,7 +36,7 @@ export function nativeReleasePlan(root: string, requested: string | undefined, p
     command("git", ["merge-base", "--is-ancestor", "HEAD", "origin/main"], { cwd: root });
   }
 
-  return { suite: build.suite, version: build.version, tag: build.tag, unchanged: build.unchanged };
+  return { suite: build.suite, version: build.version, tag: build.tag, artifact: build.artifact, unchanged: build.unchanged };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

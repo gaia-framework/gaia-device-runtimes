@@ -43,6 +43,7 @@ jobs:
     runs-on: ubuntu-24.04
 
     outputs:
+      artifact: ${{ steps.release.outputs.artifact }}
       suite: ${{ steps.release.outputs.suite }}
       tag: ${{ steps.release.outputs.tag }}
       reused: ${{ steps.existing.outputs.reused }}
@@ -115,8 +116,8 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: needs.plan.outputs.reused != 'true'
         with:
-          pattern: gaia-pi-whip-*-arm64
-          path: out/native
+          name: ${{ needs.plan.outputs.artifact }}
+          path: out/native/${{ needs.plan.outputs.artifact }}
 
       - name: Assemble the exact native build and its SBOM
         if: needs.plan.outputs.reused != 'true'
