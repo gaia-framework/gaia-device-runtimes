@@ -17,6 +17,23 @@
       "sourceWorkflow": "native-release.yml",
       "sourceWorkflowRef": "refs/heads/main",
       "reuseInputSha256": "59624f0d40c40bf721e4f0330df8240065f6c189622d4868d1314f75951e49f7"
+    },
+    {
+      "suite": "trixie",
+      "name": "gaia-gstreamer-rswebrtc",
+      "version": "0.15.3-2",
+      "architecture": "arm64",
+      "gstreamer": "1.26",
+      "element": "whipclientsink",
+      "context": "packaging/raspberry-pi/trixie",
+      "sourceUrl": "https://static.crates.io/crates/gst-plugin-webrtc/gst-plugin-webrtc-0.15.3.crate",
+      "sourceSha256": "cca3eb7568b17215505668b3cf09afc7780ecd03fe034efd02894da151abeac8",
+      "sha256": "ab6c964782ad3aa1aa7e98417044276d37d97d383831c2554d74370d28133b67",
+      "sourceRelease": "native-trixie-v0.15.3-2",
+      "sourceCommit": "dcebdc13c967ba2536526753c2ea0994317e5887",
+      "sourceWorkflow": "native-release.yml",
+      "sourceWorkflowRef": "refs/heads/main",
+      "reuseInputSha256": "50e4f09d7baaa5b57c0b4e4a16aba2e7432c202d4f6d19acfd198acd3c3d0878"
     }
   ]
 }
