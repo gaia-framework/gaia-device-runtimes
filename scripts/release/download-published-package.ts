@@ -2,7 +2,7 @@ import { requireSamePackageContent } from "./archive-content.ts";
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import { publicPackage } from "./publishedPackage.ts";
+import { fetchAfterPublish, publicPackage } from "./publishedPackage.ts";
 
 const workspace = process.env.RELEASE_WORKSPACE?.trim();
 const manifestPath = process.env.RELEASE_MANIFEST?.trim();
@@ -16,7 +16,8 @@ if (!workspace || !manifestPath || !destination) {
 
 const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
 const specification = `${workspace}@${manifest.version}`;
-const metadata = await publicPackage(workspace, manifest.version);
+const request = process.env.WAIT_FOR_NPM_PUBLICATION === "true" ? fetchAfterPublish : fetch;
+const metadata = await publicPackage(workspace, manifest.version, request);
 if (!metadata) throw new Error(`Missing public registry version: ${specification}`);
 
 const tarball = new URL(metadata.dist?.tarball ?? "");
@@ -29,7 +30,7 @@ if (
   throw new Error(`${specification} returned invalid registry distribution metadata`);
 }
 
-const response = await fetch(tarball, {
+const response = await request(tarball, {
   redirect: "error",
 });
 if (!response.ok) {

@@ -11,7 +11,7 @@ import { packageContentDigest, requireSamePackageContent } from "../../../script
 import { verifyReleasePayloads } from "../../../scripts/release/github-release.ts";
 import { sha256 } from "../../../scripts/release/apt/model.ts";
 import { releaseSigningIdentity } from "../../../scripts/release/provenance.ts";
-import { publicPackage } from "../../../scripts/release/publishedPackage.ts";
+import { fetchAfterPublish, publicPackage } from "../../../scripts/release/publishedPackage.ts";
 import { checkContribution } from "../../../scripts/ci/check-contribution.ts";
 import { packCandidate } from "../../../scripts/release/pack-candidate.ts";
 
@@ -181,6 +181,19 @@ test("the reviewed initial stable plan works without pending Changesets or a pri
   assert.equal(packed.gitHead, execFileSync("git", ["rev-parse", "HEAD"], { cwd: directory, encoding: "utf8" }).trim());
   fs.writeFileSync(manifest, JSON.stringify({ ...JSON.parse(original.toString()), publishConfig: { access: "restricted" } }));
   assert.throws(() => packCandidate("device-runtime-host", directory), /public workspace/);
+});
+
+test("post-publish verification waits only for missing registry files and eventually stops", async () => {
+  for (const [statuses, expected, waits] of [
+    [[404, 404, 200], 200, 2], [[403], 403, 0], [[500], 500, 0], [[404], 404, 40],
+  ] as const) {
+    let pauses = 0;
+    const response = await fetchAfterPublish("https://registry.npmjs.org/example", undefined,
+      async () => new Response(null, { status: statuses[Math.min(pauses, statuses.length - 1)] }),
+      async () => { pauses++; });
+    assert.equal(response.status, expected);
+    assert.equal(pauses, waits);
+  }
 });
 
 test("only an exact anonymous registry 404 permits a new publication", async () => {

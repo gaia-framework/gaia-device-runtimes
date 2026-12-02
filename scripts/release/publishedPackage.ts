@@ -1,3 +1,19 @@
+import { setTimeout as delay } from "node:timers/promises";
+
+// npm may accept the upload before anonymous reads of its metadata and tarball succeed.
+export async function fetchAfterPublish(
+  url: Parameters<typeof fetch>[0], options?: Parameters<typeof fetch>[1],
+  request = fetch, pause = () => delay(30_000),
+): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    const response = await request(url, options);
+    if (response.status !== 404 || attempt === 40) return response;
+    await response.body?.cancel();
+    if (attempt === 0) console.error("npm accepted the upload. Waiting up to 20 minutes for public registry access.");
+    await pause();
+  }
+}
+
 export interface PublishedPackage {
   name?: string;
   version?: string;

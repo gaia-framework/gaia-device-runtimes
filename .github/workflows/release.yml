@@ -153,6 +153,7 @@ jobs:
 
       - name: Fetch and verify the actual public registry bytes
         env:
+          WAIT_FOR_NPM_PUBLICATION: ${{ needs.prepare.outputs.publish_needed == 'true' && !inputs.dry_run }}
           RELEASE_WORKSPACE: ${{ needs.prepare.outputs.workspace }}
           RELEASE_MANIFEST: ${{ needs.prepare.outputs.manifest }}
           RELEASE_DESTINATION: out/release/${{ needs.prepare.outputs.archive }}
