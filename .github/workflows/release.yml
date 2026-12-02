@@ -48,10 +48,10 @@ jobs:
       - name: Reject ineligible repository or ref
         if: >-
           github.repository != 'gaia-framework/gaia-device-runtimes' ||
-          toJSON(github.event.repository.private) != 'false' || github.ref != 'refs/heads/main' ||
+          github.ref != 'refs/heads/main' ||
           github.event_name != 'workflow_dispatch'
         run: |
-          echo "::error::Package releases and verification require the official public repository and a main dispatch."
+          echo "::error::Package releases and verification require the official repository and a main dispatch."
           exit 1
 
       - name: Require the coordinated launch for any mutation
@@ -140,8 +140,13 @@ jobs:
           DIST_TAG: ${{ needs.prepare.outputs.npm_tag }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" = public
-          npm publish ./out/npm-candidate.tgz --ignore-scripts --access public --registry=https://registry.npmjs.org --tag "$DIST_TAG" --provenance
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          case "$(gh api "repos/$GITHUB_REPOSITORY" --jq .visibility)" in
+            public) provenance=true ;;
+            private) provenance=false ;;
+            *) exit 1 ;;
+          esac
+          npm publish ./out/npm-candidate.tgz --ignore-scripts --access public --registry=https://registry.npmjs.org --tag "$DIST_TAG" --provenance="$provenance"
 
       - name: Fetch and verify the actual public registry bytes
         env:
@@ -252,5 +257,6 @@ jobs:
           RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
           RELEASE_PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
         run: |
-          test "$(gh api "repos/$GH_REPO" --jq .visibility)" = public
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          gh auth setup-git
           node scripts/release/github-release.ts publish

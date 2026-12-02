@@ -10,7 +10,7 @@ For the changes in a particular npm package, read its Changesets-generated chang
 [Pi](../packages/raspberry-pi-runtime/CHANGELOG.md), [Arduino](../packages/arduino-serial-runtime/CHANGELOG.md) or [host](../apps/device-runtime-host/CHANGELOG.md).
 For a platform upgrade, compare the component tables in the two overall GitHub Releases and follow the links for the components that changed. The Actions workflow writes this table when it creates the release. Contributors only need to describe a package change once, in its Changeset.
 
-The platform publisher runs in the official public `gaia-framework/gaia-device-runtimes` repository. It creates the release with the GitHub Actions workflow token after the checks and protected environment approval.
+The platform publisher runs in the official `gaia-framework/gaia-device-runtimes` repository. It creates the release with the GitHub Actions workflow token after the checks and protected environment approval.
 
 GitVersion 6.8 evaluates `main` with the checked-in configuration. The initial
 overall version is `1.0.0`. After a platform tag, ordinary changes advance the
@@ -93,19 +93,23 @@ predecessor; complete or explicitly resolve an interrupted release first.
 1. Satisfy the [public launch checklist](public-release.md). Use the reviewed plan committed on `main`. Preparing a second bump changes the versions selected for publication.
 2. Review the exact commit on official `main`. Ensure the most recent main CI
    push or dispatch run for that SHA completed with every required job passing.
-   The coordinator also checks for the successful public anonymous runtime CI
-   step. A private run cannot qualify by switching repository visibility later.
+   The coordinator also checks for the successful anonymous runtime CI
+   step. The same credential-free checks run on private and public main.
    Keep the main tip fixed during launch.
 3. Only after authorization, set **both repository variables**
    `PUBLIC_RELEASE_ENABLED=true` and `NPM_PUBLISH_ENABLED=true`. Dispatch
    **npm release PR and publication** on main with `operation=publish` and
-   `reviewed_sha` set to its full SHA. A private repo, fork, tag, branch, missing
+   `reviewed_sha` set to its full SHA. A fork, tag, branch, missing
    flag or different revision cannot publish. Direct package dispatch is
    verification-only. There is no tag-triggered npm publication.
 4. The coordinator validates the plan and publishes selected runtimes before the
    host. Each package builds/tests anonymously, checks its public manifest and
    packs using Yarn. The protected `npm` job publishes that exact archive with
-   npm OIDC, public access and provenance; it needs no long-lived npm token.
+   npm OIDC and public access. Public source releases include npm provenance.
+   Private source releases omit npm registry provenance and still sign the GitHub
+   release assets with Cosign. The signing identity and digest enter the public
+   Sigstore transparency log. Making the repository public later exposes those
+   GitHub Releases and does not add registry provenance to existing versions.
 5. Verify the anonymous registry tarballs, gitHead, provenance and dist-tags.
    Check each GitHub tag, its npm tarball, SPDX SBOM, checksums and Cosign
    bundle. Perform a fresh consumer install. Disable launch flags after the
@@ -126,7 +130,7 @@ SHA as though it were the approved one.
 A completed GitHub release is reused only after verifying the signed source,
 tag and payloads. Incomplete drafts or mismatches require maintainer inspection;
 never move tags or replace successful assets. Directly dispatch **Release
-runtime package** with `dry_run=true` on public main to validate an
+runtime package** with `dry_run=true` on official main to validate an
 already-published unchanged version without publishing. An unpublished version
 cannot pass that verification. CI artifacts are temporary, not install sources.
 

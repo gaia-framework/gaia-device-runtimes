@@ -28,8 +28,8 @@ export async function publishPlatform(version: string, sha: string, notes: strin
     return await response.json() as T;
   }
 
-  if ((await api<{ private: boolean }>(""))?.private !== false || (await api<GitRef>("/git/ref/heads/main"))?.object?.sha !== sha) {
-    throw new Error("Only the current public main commit can be released");
+  if ((await api<GitRef>("/git/ref/heads/main"))?.object?.sha !== sha) {
+    throw new Error("Only the current main commit can be released");
   }
 
   // Claim an immutable lightweight tag before creating the release. On a race or interrupted

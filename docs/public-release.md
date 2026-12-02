@@ -18,7 +18,8 @@ Developers installing the runtime can start with [installation](installation.md)
 
 ## Configure the publication boundary
 
-- Use the official public repository `gaia-framework/gaia-device-runtimes`.
+- Use the official repository `gaia-framework/gaia-device-runtimes`.
+  Public npm packages can be released while the GitHub repository is private.
   Protect `main` and release tags, require review/CI for release changes, and
   protect the `npm` GitHub environment (main only, maintainer approval).
   Fork PRs use `pull_request`, read-only repository access, no registry secret
