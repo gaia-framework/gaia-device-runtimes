@@ -25,5 +25,5 @@ Run the narrow package test first, then `yarn test`, `yarn pack:check`, `yarn fi
 
 - Include a Changeset in the same PR as a user-visible npm package change. Name each directly affected package, choose its semver bump, and describe the impact on users. General docs, CI, and internal tests alone do not need a Changeset.
 - Leave package versions, package changelogs, and the release plan to the version-preparation workflow. It includes the host when a bundled runtime changes. Review those generated files in the release PR.
-- Use the overall GitHub Release for the GitVersion platform version and its component table. Keep package change history in the three package changelogs. See [Contributing](CONTRIBUTING.md#document-a-package-change) for their locations.
+- Use the overall GitHub Release for the GitVersion platform version, generated change summary and complete component table. Keep package change history in the three package changelogs. See [Contributing](CONTRIBUTING.md#document-a-package-change) for their locations.
 - Put durable hardware guidance in the relevant guide and test evidence in the PR. Keep development journals out of the repository.

@@ -13,6 +13,8 @@ Run a Raspberry Pi or USB-connected Arduino as a device on a [GAIA Framework](ht
 
 **Standalone** means you can run the device-side launcher without an application checkout. You still need a compatible GAIA backend for enrollment and remote control. An application can instead register the same runtimes in its own launcher. Run only one process per credential.
 
+See the [overall releases](https://github.com/gaia-framework/gaia-device-runtimes/releases/latest) for the shipped component versions and installation links.
+
 ## Packages
 
 The planned launch version of all three packages is **1.0.0**. This is a version target, not a notice of registry or native package availability.

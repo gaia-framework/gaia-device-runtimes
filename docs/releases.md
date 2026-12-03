@@ -8,7 +8,9 @@ find the versions tested together. Unchanged component versions carry forward.
 
 For the changes in a particular npm package, read its Changesets-generated changelog:
 [Pi](../packages/raspberry-pi-runtime/CHANGELOG.md), [Arduino](../packages/arduino-serial-runtime/CHANGELOG.md) or [host](../apps/device-runtime-host/CHANGELOG.md).
-For a platform upgrade, compare the component tables in the two overall GitHub Releases and follow the links for the components that changed. The Actions workflow writes this table when it creates the release. Contributors only need to describe a package change once, in its Changeset.
+Starting after `v1.0.0`, **What changed** compares the reviewed commit with the previous reachable stable platform tag. The workflow includes the Changesets entries for every npm version shipped since that tag and the version transitions for changed native packages. **Component versions** lists the full installable set, including unchanged packages. The overall GitHub Releases serve as the platform changelog.
+
+For a native or cross-component change that needs context, add a short Markdown paragraph to `docs/release-notes/vX.Y.Z.md` in the reviewed commit, replacing `X.Y.Z` with the target platform version. If users need to take action, add a `## Upgrade notes` heading and the steps in that same file. The workflow includes the file after the generated changes and before the component table. Omit the file for releases that need no additional guidance. Review the generated notes in the rehearsal summary before approving publication.
 
 The platform publisher runs in the official `gaia-framework/gaia-device-runtimes` repository. It creates the release with the GitHub Actions workflow token after the checks and protected environment approval.
 

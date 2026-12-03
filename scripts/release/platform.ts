@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadManifest, packageFilename } from "./apt/model.ts";
 import type { PublishedPackage } from "./publishedPackage.ts";
+import { platformNotes } from "./platform-notes.ts";
 import { npmPackages } from "./npm-packages.ts";
 
 const stable = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
@@ -78,5 +79,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const [version, reviewedSha, versionFile] = process.argv.slice(2);
   if (git("rev-parse", "HEAD") !== reviewedSha) throw new Error("Review SHA differs from checkout");
   verifyVersion(version, reviewedSha, JSON.parse(readFileSync(versionFile, "utf8")));
-  console.log(await componentNotes());
+  console.log(platformNotes(".", version, reviewedSha, await componentNotes()));
 }
