@@ -9,15 +9,26 @@ Run a Raspberry Pi or USB-connected Arduino as a device on a [GAIA Framework](ht
 | Pi with an Arduino component | One Pi runtime forwards supported actions to the board; no separate Arduino credential | [Arduino attached to a Pi](docs/pi-arduino-serial.md) |
 | Independent Wi-Fi board | Firmware connects directly; no Node host on the board | [Embedded Wi-Fi](docs/embedded-arduino-wifi.md) |
 
-**First time here?** Follow [installation from a fresh clone](docs/installation.md#from-a-fresh-clone) to build the host and check that it lists the supported runtimes. You can do this before connecting a board or enrolling a device.
+## Install the device host
+
+Version **1.0.0** of the host and both runtimes is available on public npm. To run a Pi or USB-connected Arduino, install the host on the computer connected to the device. It includes both runtime packages.
+
+With Node.js 24 and Corepack, run these commands in an empty directory:
+
+```sh
+corepack enable
+corepack yarn@4.12.0 init
+yarn config set nodeLinker node-modules
+yarn add --exact @gaia-framework/device-runtime-host@1.0.0
+```
+
+Run `yarn gaia-device` to see the supported runtimes. For enrollment and startup, follow the [installation guide](docs/installation.md#install-a-released-host). To work on the source, use the [fresh-clone instructions](docs/installation.md#from-a-fresh-clone).
 
 **Standalone** means you can run the device-side launcher without an application checkout. You still need a compatible GAIA backend for enrollment and remote control. An application can instead register the same runtimes in its own launcher. Run only one process per credential.
 
 See the [overall releases](https://github.com/gaia-framework/gaia-device-runtimes/releases/latest) for the shipped component versions and installation links.
 
 ## Packages
-
-The planned launch version of all three packages is **1.0.0**. This is a version target, not a notice of registry or native package availability.
 
 | Workspace | Use | Changes |
 | --- | --- | --- |

@@ -1,8 +1,23 @@
 # Install the device host
 
+## Install a released host
+
+The device host **1.0.0** is available on public npm and includes the Raspberry Pi and Arduino serial runtimes. On the computer that will run the host, install Node.js 24 with Corepack. In an empty directory, initialize a Yarn 4.12.0 project and install the host:
+
+```sh
+corepack enable
+corepack yarn@4.12.0 init
+yarn config set nodeLinker node-modules
+yarn add --exact @gaia-framework/device-runtime-host@1.0.0
+```
+
+Run `yarn gaia-device` to check the installation before connecting a board. With no command, it prints usage and the supported runtimes (`arduino`, `linux`, `pi`) and exits with a usage error.
+
+Follow the [Pi quickstart](raspberry-pi-runtime-quickstart.md) or [Arduino USB quickstart](arduino-runtime.md) from this directory. Use `yarn gaia-device` in place of `node apps/device-runtime-host/dist/bin/gaia-device.js`. Keep the manifest and lockfile for reinstalls. Supply firmware, OS drivers and a reachable GAIA backend separately. If your application already registers these runtimes, use its launcher and run only one host per device credential.
+
 ## From a fresh clone
 
-Use this path to develop against the source or try the host before its first npm release.
+Use this path to build or develop the host from source.
 On the computer that will run the host, install Git and Node.js 24 with Corepack.
 Clone this repository using its **Code** URL and open a terminal in the repository root.
 
@@ -21,18 +36,6 @@ node apps/device-runtime-host/dist/bin/gaia-device.js
 ```
 
 With no command it prints usage and the supported runtimes (`arduino`, `linux`, `pi`), then exits with a usage error. Continue with the [Pi quickstart](raspberry-pi-runtime-quickstart.md) or the [Arduino USB quickstart](arduino-runtime.md). Run their commands from this same directory.
-
-## Install a released host
-
-Once the host is published, you can run it without cloning the repository. In an empty deployment directory with Node.js 24 and Yarn 4.12.0, install the version listed in the release you want. For example, after 1.0.0 is available:
-
-```sh
-yarn init
-yarn config set nodeLinker node-modules
-yarn add --exact @gaia-framework/device-runtime-host@1.0.0
-```
-
-In this directory, use `yarn gaia-device` in place of `node apps/device-runtime-host/dist/bin/gaia-device.js` in the quickstarts. Keep the manifest and lockfile for reinstalls. The package includes the Pi and Arduino runtimes. Supply firmware, OS drivers and a reachable GAIA backend separately. If your application already registers these runtimes, use its launcher and run only one host per device credential.
 
 ## Device credentials
 
