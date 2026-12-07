@@ -31,4 +31,4 @@ Add peripherals one at a time: [motion and light](pi-motion-light.md), [still im
 
 ## Verify a motion-triggered workflow locally
 
-Use the [example app workflow acceptance test](https://github.com/gaia-framework/gaia-example-app/blob/develop/docs/workflows.md#verify-a-motion-triggered-workflow-locally) to exercise a virtual motion sensor and light through a running GAIA backend.
+Use the [example app workflow acceptance test](https://github.com/gaia-framework/gaia-example-app/blob/184449e4074c8fe547fcceb94aa7c026704f6227/docs/workflows.md#verify-a-motion-triggered-workflow-locally) to exercise a virtual motion sensor and light through a running GAIA backend.
