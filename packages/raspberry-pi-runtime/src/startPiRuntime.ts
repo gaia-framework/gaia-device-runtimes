@@ -21,6 +21,8 @@ import {
   type PiRealtimeMediaPublisherReadiness,
 } from "./camera/RpicamWhipPublisher.js";
 
+const temperatureEventSensorId = "bench";
+
 export interface StartPiRuntimeOptions {
   backendApiUrl: string;
   backendWsUrl?: string;
@@ -314,7 +316,7 @@ export async function startPiRuntime(options: StartPiRuntimeOptions): Promise<Lo
       temperatureReadInFlight = true;
 
       try {
-        const reading = await hardware.readTemperature("bench");
+        const reading = await hardware.readTemperature(temperatureEventSensorId);
 
         if (eventsStopped) return;
 
@@ -625,7 +627,7 @@ export function createPiEventDescriptors(
       event: "sensor.temperature.reading",
       capability: "temperature",
       capabilityLabel: "Temperature",
-      label: "Temperature reading",
+      label: `Temperature reading (stream key: ${temperatureEventSensorId})`,
       delivery: { mode: "latest_state", maximumAgeMs: 2 * 60_000 },
     },
     {
