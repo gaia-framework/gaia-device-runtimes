@@ -1,5 +1,11 @@
 # @gaia-framework/raspberry-pi-runtime
 
+## 1.0.1
+
+### Patch Changes
+
+- 3f87545: Advertise the periodic temperature stream key in connected-device discovery.
+
 ## 1.0.0
 
 ### Major Changes

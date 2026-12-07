@@ -2,10 +2,16 @@
   "schemaVersion": 1,
   "releases": [
     {
-      "key": "device-runtime-host",
-      "name": "@gaia-framework/device-runtime-host",
+      "key": "raspberry-pi-runtime",
+      "name": "@gaia-framework/raspberry-pi-runtime",
       "from": "1.0.0",
       "version": "1.0.1"
+    },
+    {
+      "key": "device-runtime-host",
+      "name": "@gaia-framework/device-runtime-host",
+      "from": "1.0.1",
+      "version": "1.0.2"
     }
   ]
 }
