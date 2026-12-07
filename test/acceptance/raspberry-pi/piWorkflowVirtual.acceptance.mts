@@ -29,6 +29,7 @@ interface Step {
 }
 
 const base = new URL(process.env.GAIA_WORKFLOW_PI_API ?? "http://127.0.0.1:3411/api/v1/");
+if (!base.pathname.endsWith("/")) base.pathname += "/";
 const trace = randomUUID();
 const zone = "workflow-bench";
 assert(["127.0.0.1", "localhost", "[::1]"].includes(base.hostname), "Use a disposable loopback backend");
@@ -39,7 +40,8 @@ function ownerHeaders(): Record<string, string> {
   const cookie = process.env.GAIA_WORKFLOW_PI_TEST_COOKIE;
   const csrf = process.env.GAIA_WORKFLOW_PI_TEST_CSRF;
   assert(cookie && csrf, "Supply a disposable test owner's token or cookie and CSRF proof");
-  return { Cookie: cookie, Origin: base.origin, "X-GAIA-Client": "gaia-web", "X-GAIA-CSRF": csrf };
+  const origin = new URL(process.env.GAIA_ACCEPTANCE_ORIGIN || base.origin).origin;
+  return { Cookie: cookie, Origin: origin, "X-GAIA-Client": "gaia-web", "X-GAIA-CSRF": csrf };
 }
 
 const authorization = ownerHeaders();
