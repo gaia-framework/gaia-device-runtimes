@@ -413,8 +413,8 @@ __metadata:
   resolution: "@gaia-framework/arduino-serial-runtime@workspace:packages/arduino-serial-runtime"
   dependencies:
     "@gaia-framework/action-executor-core": "npm:1.2.2"
-    "@gaia-framework/device-runtime-core": "npm:1.3.2"
-    "@gaia-framework/local-agent": "npm:1.5.7"
+    "@gaia-framework/device-runtime-core": "npm:1.3.3"
+    "@gaia-framework/local-agent": "npm:1.5.8"
     "@types/node": "npm:24.13.2"
     serialport: "npm:13.0.0"
     typescript: "npm:5.9.3"
@@ -442,17 +442,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@gaia-framework/device-runtime-core@npm:1.3.2":
-  version: 1.3.2
-  resolution: "@gaia-framework/device-runtime-core@npm:1.3.2"
+"@gaia-framework/device-runtime-core@npm:1.3.3":
+  version: 1.3.3
+  resolution: "@gaia-framework/device-runtime-core@npm:1.3.3"
   peerDependencies:
     "@gaia-framework/action-executor-core": ">=1.2.2"
-    "@gaia-framework/local-agent": ">=1.5.7"
+    "@gaia-framework/local-agent": ">=1.5.8"
     serialport: ^13.0.0
   peerDependenciesMeta:
     serialport:
       optional: true
-  checksum: 10c0/6d1e725f82fe06d6d2978539fc20027b3c908620182e853e35fdc06d8d45d48c6bcbf79ee4b339d0a1259e9c1a537de0ffaa2c35a1630024f3d0a785b06d0838
+  checksum: 10c0/211089fc01b818db9dfd8a8656523077dd9a144226b183ff573e74c4c6d2fcd61d2684a5f5b546a84b8514b0ae03a1cdcdff0871089843260ded0f951889b6a1
   languageName: node
   linkType: hard
 
@@ -462,8 +462,8 @@ __metadata:
   dependencies:
     "@gaia-framework/action-executor-core": "npm:1.2.2"
     "@gaia-framework/arduino-serial-runtime": "workspace:^"
-    "@gaia-framework/device-runtime-core": "npm:1.3.2"
-    "@gaia-framework/local-agent": "npm:1.5.7"
+    "@gaia-framework/device-runtime-core": "npm:1.3.3"
+    "@gaia-framework/local-agent": "npm:1.5.8"
     "@gaia-framework/raspberry-pi-runtime": "workspace:^"
     "@types/node": "npm:24.13.2"
     dotenv: "npm:16.5.0"
@@ -474,9 +474,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@gaia-framework/local-agent@npm:1.5.7":
-  version: 1.5.7
-  resolution: "@gaia-framework/local-agent@npm:1.5.7"
+"@gaia-framework/local-agent@npm:1.5.8":
+  version: 1.5.8
+  resolution: "@gaia-framework/local-agent@npm:1.5.8"
   dependencies:
     "@gaia-framework/action-executor-core": "npm:^1.2.2"
     "@gaia-framework/connected-device-protocol": "npm:^1.1.3"
@@ -484,7 +484,7 @@ __metadata:
     mqtt: "npm:5.16.0"
     reflect-metadata: "npm:^0.2.2"
     ws: "npm:8.23.0"
-  checksum: 10c0/a3977c5db2cd2ba2d4d3850fcf9c1373dc322a3423e4406edd4597d23f50fa5648e49d4bfac5fdad4fbed767155f591caeb24642d64dc52ec639e8af6110a353
+  checksum: 10c0/74235d40ef0a7044f8b6d4716db712298dae4b98e317aaaa94b8f250e9fc45b88e5e4e7ea56f71a7d463fed8a796a65ae77c9df0b1367b4a000f44c9f12c279c
   languageName: node
   linkType: hard
 
@@ -493,8 +493,8 @@ __metadata:
   resolution: "@gaia-framework/raspberry-pi-runtime@workspace:packages/raspberry-pi-runtime"
   dependencies:
     "@gaia-framework/action-executor-core": "npm:1.2.2"
-    "@gaia-framework/device-runtime-core": "npm:1.3.2"
-    "@gaia-framework/local-agent": "npm:1.5.7"
+    "@gaia-framework/device-runtime-core": "npm:1.3.3"
+    "@gaia-framework/local-agent": "npm:1.5.8"
     "@types/node": "npm:24.13.2"
     serialport: "npm:13.0.0"
     typescript: "npm:5.9.3"

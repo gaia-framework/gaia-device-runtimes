@@ -37,6 +37,9 @@ test("Pi event descriptors apply the selected reconnect-safe delivery policies",
   }]);
   const deliveryByEvent = new Map(descriptors.map(descriptor => [descriptor.event, descriptor.delivery]));
 
+  assert.equal(descriptors.find(descriptor => descriptor.event === "sensor.temperature.reading")?.label,
+    "Temperature reading (stream key: bench)");
+
   assert.deepEqual(deliveryByEvent.get("sensor.temperature.reading"), {
     mode: "latest_state",
     maximumAgeMs: 120_000,
