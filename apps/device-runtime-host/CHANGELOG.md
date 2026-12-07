@@ -1,5 +1,13 @@
 # @gaia-framework/device-runtime-host
 
+## 1.0.2
+
+### Patch Changes
+
+- Adopt the updated bundled device runtime dependencies.
+- Updated dependencies [3f87545]
+  - @gaia-framework/raspberry-pi-runtime@1.0.1
+
 ## 1.0.1
 
 ### Patch Changes

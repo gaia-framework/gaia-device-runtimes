@@ -1,6 +1,6 @@
 {
   "name": "@gaia-framework/device-runtime-host",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "GAIA host executable for official device runtimes",
   "license": "MIT",
   "type": "module",
