@@ -36,8 +36,8 @@
   },
   "devDependencies": {
     "@gaia-framework/action-executor-core": "1.2.2",
-    "@gaia-framework/device-runtime-core": "1.3.2",
-    "@gaia-framework/local-agent": "1.5.7",
+    "@gaia-framework/device-runtime-core": "1.3.3",
+    "@gaia-framework/local-agent": "1.5.8",
     "@types/node": "24.13.2",
     "serialport": "13.0.0",
     "typescript": "5.9.3"
