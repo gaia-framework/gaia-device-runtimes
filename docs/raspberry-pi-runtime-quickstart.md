@@ -28,3 +28,9 @@ GAIA_PI_HARDWARE=real node apps/device-runtime-host/dist/bin/gaia-device.js star
 The default mode is `auto`, which may select real GPIO on ARM Linux. Explicit `virtual` avoids probing physical GPIO. A GPIO startup error is not evidence of a backend failure: check the chip, Python bindings, permissions and conflicting line owners first.
 
 Add peripherals one at a time: [motion and light](pi-motion-light.md), [still images](pi-camera.md), [live video](pi-realtime-media-quickstart.md), or [USB Arduino](pi-arduino-serial.md). See [hardware capabilities](compatibility.md) for actions that require a custom driver.
+
+## Verify a motion-triggered workflow locally
+
+Start a disposable GAIA backend on loopback with native workflows, connected-device events and the connected-device tool enabled. Build this workspace with Yarn. Set `GAIA_WORKFLOW_PI_API` to the backend’s API v1 URL and supply the disposable owner’s access token through `GAIA_WORKFLOW_PI_TEST_TOKEN`. A web session can instead provide `GAIA_WORKFLOW_PI_TEST_COOKIE` and `GAIA_WORKFLOW_PI_TEST_CSRF`. Keep these values out of logs and source control.
+
+Run `node test/acceptance/raspberry-pi/piWorkflowVirtual.acceptance.mts` with Node 24. The test enrolls a new Pi runtime, waits for event and action discovery, publishes a native workflow, and sends a motion event through the runtime’s event queue. It approves the exact action through GAIA, checks the WebSocket command receipt and verifies one light operation. The sensor and light driver use virtual GPIO. The test retires its binding and revokes its device on exit.
