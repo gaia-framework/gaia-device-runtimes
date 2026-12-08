@@ -28,3 +28,7 @@ GAIA_PI_HARDWARE=real node apps/device-runtime-host/dist/bin/gaia-device.js star
 The default mode is `auto`, which may select real GPIO on ARM Linux. Explicit `virtual` avoids probing physical GPIO. A GPIO startup error is not evidence of a backend failure: check the chip, Python bindings, permissions and conflicting line owners first.
 
 Add peripherals one at a time: [motion and light](pi-motion-light.md), [still images](pi-camera.md), [live video](pi-realtime-media-quickstart.md), or [USB Arduino](pi-arduino-serial.md). See [hardware capabilities](compatibility.md) for actions that require a custom driver.
+
+## Verify a motion-triggered workflow locally
+
+Use the [example app workflow acceptance test](https://github.com/gaia-framework/gaia-example-app/blob/184449e4074c8fe547fcceb94aa7c026704f6227/docs/workflows.md#verify-a-motion-triggered-workflow-locally) to exercise a virtual motion sensor and light through a running GAIA backend.
