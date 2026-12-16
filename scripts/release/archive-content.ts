@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { compareReleasePaths } from "./path-order.ts";
 import { runTool } from "./run-tool.ts";
 
 function canonicalJson(value: unknown): unknown {
@@ -28,7 +29,7 @@ export function packageContentDigest(archive: string): string {
 
   const hash = createHash("sha256");
 
-  for (const file of files.sort()) {
+  for (const file of files.sort(compareReleasePaths)) {
     let content = runTool("tar", ["-xOf", archive, file], { maxBuffer: 16 * 1024 * 1024 });
 
     if (file === "package/package.json") {

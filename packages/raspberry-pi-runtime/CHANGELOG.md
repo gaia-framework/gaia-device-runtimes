@@ -1,5 +1,11 @@
 # @gaia-framework/raspberry-pi-runtime
 
+## 1.0.2
+
+### Patch Changes
+
+- 8a5c36d: Keep the order of advertised Raspberry Pi actions consistent across host locales, including actions from connected Arduino devices.
+
 ## 1.0.1
 
 ### Patch Changes

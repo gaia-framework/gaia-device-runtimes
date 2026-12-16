@@ -4,14 +4,14 @@
     {
       "key": "raspberry-pi-runtime",
       "name": "@gaia-framework/raspberry-pi-runtime",
-      "from": "1.0.0",
-      "version": "1.0.1"
+      "from": "1.0.1",
+      "version": "1.0.2"
     },
     {
       "key": "device-runtime-host",
       "name": "@gaia-framework/device-runtime-host",
-      "from": "1.0.1",
-      "version": "1.0.2"
+      "from": "1.0.2",
+      "version": "1.0.3"
     }
   ]
 }

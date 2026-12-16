@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { compareReleasePaths } from "../path-order.ts";
 import { runTool } from "../run-tool.ts";
 import { compareNativeVersions, nativeCrateUrl, priorArchiveVersions, suites, type NativePackage, type Suite } from "../apt/model.ts";
 
@@ -64,7 +65,7 @@ export function buildInputFingerprint(root: string, build: NativeBuild, commit?:
 
   const listing = commit ? ["ls-tree", "-r", "--name-only", commit, "--", build.context] : ["ls-files", "--", build.context];
   const files = runTool("git", listing, { cwd: root, encoding: "utf8" })
-    .trim().split(/\r?\n/).filter(Boolean).sort();
+    .trim().split(/\r?\n/).filter(Boolean).sort(compareReleasePaths);
 
   if (!files.includes(`${build.context}/Dockerfile`) || !files.includes(`${build.context}/validate-installed.sh`)) {
     throw new Error("Native build inputs must be tracked before release");
