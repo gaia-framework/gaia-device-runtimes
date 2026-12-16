@@ -56,7 +56,7 @@ describe("overall runtime release", () => {
       switch (endpoint) {
         case "/git/ref/heads/main": return respond({ object: { sha: main } });
         case "/git/ref/tags/v1.0.0": return respond(ref);
-        case "/releases/tags/v1.0.0": return respond(release && { ...release, draft: false, prerelease: false, html_url: base + endpoint });
+        case "/releases/tags/v1.0.0": return respond(release && { ...release, draft: false, prerelease: false, html_url: "untrusted\nextra line" });
         default: throw new Error(`Unexpected endpoint ${endpoint}`);
       }
     });
@@ -64,7 +64,9 @@ describe("overall runtime release", () => {
     await run();
     assert.deepEqual(writes, ["/git/refs", "/releases"]);
     assert.equal(release?.make_latest, "true");
+    const log = t.mock.method(console, "log", () => {});
     await run();
+    assert.deepEqual(log.mock.calls[0].arguments, [`Verified existing release https://github.com/${repository}/releases/tag/v1.0.0`]);
     assert.equal(writes.length, 2);
     release = undefined;
     await run();

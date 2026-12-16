@@ -1,7 +1,8 @@
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { compareReleasePaths } from "../path-order.ts";
+import { runTool } from "../run-tool.ts";
 import { compareNativeVersions, nativeCrateUrl, priorArchiveVersions, suites, type NativePackage, type Suite } from "../apt/model.ts";
 
 export interface NativeBuild {
@@ -22,7 +23,7 @@ export function loadNativeBuilds(root: string, commit?: string): NativeBuild[] {
   if (commit && !/^[a-f0-9]{40}$/.test(commit)) throw new Error("Expected an exact native source commit");
 
   const content = commit
-    ? execFileSync("git", ["show", `${commit}:packaging/raspberry-pi/native-builds.json`], { cwd: root, encoding: "utf8" })
+    ? runTool("git", ["show", `${commit}:packaging/raspberry-pi/native-builds.json`], { cwd: root, encoding: "utf8" })
     : fs.readFileSync(path.join(root, "packaging/raspberry-pi/native-builds.json"), "utf8");
   const value = JSON.parse(content);
 
@@ -63,8 +64,8 @@ export function buildInputFingerprint(root: string, build: NativeBuild, commit?:
   if (commit && !/^[a-f0-9]{40}$/.test(commit)) throw new Error("Expected an exact native source commit");
 
   const listing = commit ? ["ls-tree", "-r", "--name-only", commit, "--", build.context] : ["ls-files", "--", build.context];
-  const files = execFileSync("git", listing, { cwd: root, encoding: "utf8" })
-    .trim().split(/\r?\n/).filter(Boolean).sort();
+  const files = runTool("git", listing, { cwd: root, encoding: "utf8" })
+    .trim().split(/\r?\n/).filter(Boolean).sort(compareReleasePaths);
 
   if (!files.includes(`${build.context}/Dockerfile`) || !files.includes(`${build.context}/validate-installed.sh`)) {
     throw new Error("Native build inputs must be tracked before release");
@@ -74,7 +75,7 @@ export function buildInputFingerprint(root: string, build: NativeBuild, commit?:
 
   for (const file of files) {
     if (commit) {
-      const content = execFileSync("git", ["show", `${commit}:${file}`], { cwd: root, encoding: "utf8" });
+      const content = runTool("git", ["show", `${commit}:${file}`], { cwd: root, encoding: "utf8" });
 
       hash.update(`\0${file}\0`).update(content.replace(/\r\n/g, "\n"));
 

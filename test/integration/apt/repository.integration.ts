@@ -15,8 +15,6 @@ import { assembleNativeRelease } from "../../../scripts/release/native/assets.ts
 
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "gaia-apt-test-"));
 
-fs.chmodSync(temporary, 0o755);
-
 process.env.GNUPGHOME = path.join(temporary, "gnupg");
 fs.mkdirSync(process.env.GNUPGHOME, { mode: 0o700 });
 

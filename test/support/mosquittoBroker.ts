@@ -31,9 +31,9 @@ export async function startMosquittoBroker() {
   await fs.writeFile(configuration, [
     "listener 8883",
     "allow_anonymous false",
-    "password_file /tmp/passwords",
-    "certfile /tmp/server.crt",
-    "keyfile /tmp/server.key",
+    "password_file /mosquitto/fixture/passwords",
+    "certfile /mosquitto/fixture/server.crt",
+    "keyfile /mosquitto/fixture/server.key",
     "persistence false",
     "log_dest stdout",
     "",
@@ -55,12 +55,13 @@ export async function startMosquittoBroker() {
       "--publish", `127.0.0.1:${port}:8883`,
       "--mount", `type=bind,source=${directory},target=/fixtures,readonly`,
       image, "sh", "-ec", [
-        "if [ ! -f /tmp/server.key ]; then",
-        "cp /fixtures/server.key /tmp/server.key;",
-        "cp /fixtures/server.crt /tmp/server.crt;",
-        "mosquitto_passwd -b -c /tmp/passwords fixture fixture-only-password;",
-        "chown mosquitto:mosquitto /tmp/server.key /tmp/passwords;",
-        "chmod 600 /tmp/server.key /tmp/passwords;",
+        "mkdir -p /mosquitto/fixture;",
+        "if [ ! -f /mosquitto/fixture/server.key ]; then",
+        "cp /fixtures/server.key /mosquitto/fixture/server.key;",
+        "cp /fixtures/server.crt /mosquitto/fixture/server.crt;",
+        "mosquitto_passwd -b -c /mosquitto/fixture/passwords fixture fixture-only-password;",
+        "chown mosquitto:mosquitto /mosquitto/fixture/server.key /mosquitto/fixture/passwords;",
+        "chmod 600 /mosquitto/fixture/server.key /mosquitto/fixture/passwords;",
         "fi;",
         "exec mosquitto -c /fixtures/mosquitto.conf",
       ].join(" "));
@@ -100,7 +101,7 @@ async function waitForBroker(name: string): Promise<void> {
   for (let attempt = 0; attempt < 30; attempt++) {
     try {
       await execute("docker", ["exec", name, "mosquitto_pub", "-h", "127.0.0.1", "-p", "8883",
-        "--cafile", "/tmp/server.crt", "-u", "fixture", "-P", "fixture-only-password",
+        "--cafile", "/mosquitto/fixture/server.crt", "-u", "fixture", "-P", "fixture-only-password",
         "-V", "mqttv5", "-t", "fixture/readiness", "-m", "ready", "-q", "1"],
       { timeout: 2_000, windowsHide: true });
 

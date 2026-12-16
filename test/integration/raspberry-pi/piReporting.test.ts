@@ -114,6 +114,10 @@ test("Pi reports honest capabilities and ordered motion through slow reads, reco
   assert.deepEqual(events.filter(event => event.startsWith("sensor.motion.")).slice(0, 2),
     ["sensor.motion.detected", "sensor.motion.cleared"]);
   assert.ok(snapshot.supportedActions?.includes("sensor_read_temperature"), "preserve known action descriptors");
+  const actions = snapshot.supportedActions ?? [];
+  for (let i = 1; i < actions.length; i++) {
+    assert.ok(actions[i - 1] <= actions[i], "capability order must be independent of the host locale");
+  }
   assert.ok(snapshot.actionAvailability?.some(item => item.action === "sensor_read_temperature" && item.status === "unavailable"));
   assert.ok(snapshot.actionAvailability?.some(item => item.action === "servo_set_angle" && item.status === "unavailable"));
   assert.equal(snapshot.supportedEvents?.includes("sensor.temperature.reading"), false);

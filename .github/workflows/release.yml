@@ -78,7 +78,7 @@ jobs:
         env:
           YARN_ENABLE_GLOBAL_CACHE: 'false'
           YARN_CACHE_FOLDER: ${{ runner.temp }}/anonymous-cache
-        run: yarn install --immutable
+        run: yarn install --immutable --mode=skip-build
       - run: yarn test
 
       - name: Resolve and validate the planned release

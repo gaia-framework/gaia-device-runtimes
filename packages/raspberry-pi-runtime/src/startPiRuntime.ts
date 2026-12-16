@@ -203,7 +203,11 @@ export async function startPiRuntime(options: StartPiRuntimeOptions): Promise<Lo
       const actionNames = (core as { listActions?: () => string[] }).listActions?.() ?? [];
       const supportedActions = actionNames
         .filter(action => !isPiArduinoAction(action) || arduinoSupportedActions.has(action))
-        .sort();
+        // Keep the capability snapshot stable across host locales.
+        .sort((a, b) => {
+          if (a === b) return 0;
+          return a < b ? -1 : 1;
+        });
       const supported = new Set(supportedActions);
       const actionDescriptors = ((core as { listActionDescriptors?: () => DeviceActionDescriptor[] }).listActionDescriptors?.() ?? [])
         .filter(descriptor => supported.has(descriptor.action));

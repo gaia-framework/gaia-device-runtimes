@@ -1,5 +1,6 @@
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { compareReleasePaths } from "./path-order.ts";
+import { runTool } from "./run-tool.ts";
 
 function canonicalJson(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonicalJson);
@@ -12,8 +13,8 @@ function canonicalJson(value: unknown): unknown {
 }
 
 export function packageContentDigest(archive: string): string {
-  const listing = execFileSync("tar", ["-tzf", archive], { encoding: "utf8" }).trim().split(/\r?\n/);
-  const kinds = execFileSync("tar", ["-tvzf", archive], { encoding: "utf8" }).trim().split(/\r?\n/);
+  const listing = runTool("tar", ["-tzf", archive], { encoding: "utf8" }).trim().split(/\r?\n/);
+  const kinds = runTool("tar", ["-tvzf", archive], { encoding: "utf8" }).trim().split(/\r?\n/);
 
   if (listing.length !== kinds.length || kinds.some(line => !/^[d-]/.test(line))) {
     throw new Error("Package archives may contain only regular files and directories");
@@ -28,8 +29,8 @@ export function packageContentDigest(archive: string): string {
 
   const hash = createHash("sha256");
 
-  for (const file of files.sort()) {
-    let content = execFileSync("tar", ["-xOf", archive, file], { maxBuffer: 16 * 1024 * 1024 });
+  for (const file of files.sort(compareReleasePaths)) {
+    let content = runTool("tar", ["-xOf", archive, file], { maxBuffer: 16 * 1024 * 1024 });
 
     if (file === "package/package.json") {
       const manifest = JSON.parse(content.toString("utf8"));

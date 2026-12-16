@@ -1,9 +1,9 @@
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
+import { runTool } from "../run-tool.ts";
 import {
   components,
   packageFilename,
@@ -20,7 +20,7 @@ export function command(program: string, args: string[], options: {
   input?: string | Buffer;
   env?: NodeJS.ProcessEnv;
 } = {}): string {
-  return execFileSync(program, args, {
+  return runTool(program, args, {
     ...options,
     encoding: "utf8",
     stdio: ["pipe", "pipe", "pipe"],
@@ -157,7 +157,7 @@ export function generateRepository(root: string, fingerprint: string, now = new 
   }
 
   const key = path.join(root, "gaia-archive-keyring.gpg");
-  const publicKey = execFileSync("gpg", ["--batch", "--export-options", "export-minimal", "--export", fingerprint]);
+  const publicKey = runTool("gpg", ["--batch", "--export-options", "export-minimal", "--export", fingerprint]);
 
   if (publicKey.length === 0) {
     throw new Error("Signing public key is unavailable");
