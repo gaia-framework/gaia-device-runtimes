@@ -247,6 +247,10 @@ test("contribution checks scan merge-base additions, not the checkout or credent
   const check = (head: string) => execFileSync(process.execPath, [checker, base, head], {
     cwd: directory, env, stdio: "pipe",
   });
+  for (const ref of ["--help", "HEAD", clean.slice(1), clean + "\n", clean + "^"]) {
+    assert.throws(() => checkContribution(ref, clean, directory), /exact PR commit IDs/);
+    assert.throws(() => check(ref), /exact PR commit IDs/);
+  }
   assert.doesNotThrow(() => check(clean));
   assert.throws(() => check(unsafe), /Potential credential/);
   assert.throws(() => check(whitespace), /whitespace/);

@@ -2,12 +2,17 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+function commitId(value: string): string {
+  const match = value?.match(/^[a-f0-9]{40}$/);
+  if (!match) throw new Error("Expected exact PR commit IDs");
+  return match[0];
+}
+
 export function checkContribution(base: string, head: string, cwd = process.cwd()): void {
-  if (![base, head].every(ref => /^[a-f0-9]{40}$/.test(ref))) throw new Error("Expected exact PR commit IDs");
   // CI copies only this file from the trusted base commit. Keep it self-contained.
   const hosted = process.platform === "linux" && process.env.RUNNER_ENVIRONMENT === "github-hosted";
   const git = hosted ? "/usr/bin/git" : "git";
-  const args = ["diff", "--no-color", "--no-ext-diff", "--no-textconv", base + "..." + head];
+  const args = ["diff", "--no-color", "--no-ext-diff", "--no-textconv", `${commitId(base)}...${commitId(head)}`];
   // git diff --check prints the offending source line. Never copy a potential secret to CI logs.
   try {
     execFileSync(git, [...args, "--check", "--"], { cwd, stdio: "ignore" });

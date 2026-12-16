@@ -21,8 +21,9 @@ if (!published) {
   process.exit(0);
 }
 
-const publishedGitHead = published.gitHead;
-if (typeof publishedGitHead !== "string" || typeof published.dist?.integrity !== "string") {
+// Only pass an exact commit ID to Git, even if the registry client changes.
+const publishedGitHead = published.gitHead?.match(/^[a-f0-9]{40}$/)?.[0];
+if (!publishedGitHead || typeof published.dist?.integrity !== "string") {
   throw new Error(`${specification} is missing registry gitHead or integrity metadata`);
 }
 
