@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { compareReleasePaths } from "../../scripts/release/path-order.ts";
 import { runTool } from "../../scripts/release/run-tool.ts";
+
+test("release paths keep the original fingerprint order across locales", () => {
+  const files = ["src/é", "src/a", "src/Z", "src/_", "src/2", "src/10"];
+  assert.deepEqual(files.sort(compareReleasePaths), ["src/10", "src/2", "src/Z", "src/_", "src/a", "src/é"]);
+  assert.equal(compareReleasePaths("same", "same"), 0);
+});
 
 test("release tooling preserves binary output and explicit command environments", () => {
   const result = runTool(process.execPath, ["-p", "process.env.GAIA_TEST_SETTING"], {
