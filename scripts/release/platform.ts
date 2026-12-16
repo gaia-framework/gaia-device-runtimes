@@ -1,8 +1,8 @@
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { runTool } from "./run-tool.ts";
 import { loadManifest, packageFilename } from "./apt/model.ts";
 import type { PublishedPackage } from "./publishedPackage.ts";
 import { platformNotes } from "./platform-notes.ts";
@@ -12,7 +12,7 @@ const stable = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 export const repository = "gaia-framework/gaia-device-runtimes";
 
 function git(...args: string[]): string {
-  return execFileSync("git", args, { encoding: "utf8" }).trim();
+  return runTool("git", args, { encoding: "utf8" }).trim();
 }
 
 export function verifyVersion(version: string, sha: string, result: { BranchName: string; Sha: string; SemVer: string }): void {
@@ -27,7 +27,7 @@ function releaseAsset(tag: string, filename: string, expectedCommit: string, all
   git("merge-base", "--is-ancestor", commit, "HEAD");
   if (allowReusedPackage) git("merge-base", "--is-ancestor", expectedCommit, commit);
   else if (commit !== expectedCommit) throw new Error(`Source mismatch for ${tag}`);
-  const release = JSON.parse(execFileSync("gh", ["release", "view", tag, "--repo", repository,
+  const release = JSON.parse(runTool("gh", ["release", "view", tag, "--repo", repository,
     "--json", "isDraft,isPrerelease,assets"], { encoding: "utf8" }));
   const asset = release.assets.find((item: { name: string }) => item.name === filename);
   if (release.isDraft !== false || release.isPrerelease !== false || !/^sha256:[0-9a-f]{64}$/.test(asset?.digest ?? "")) {

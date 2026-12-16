@@ -1,5 +1,5 @@
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import { runTool } from "./run-tool.ts";
 
 import { npmPackages, validateNpmPlan, type PackageKey } from "./npm-model.ts";
 
@@ -30,8 +30,8 @@ if (pushedTag && pushedTag !== expectedTag) {
 
 const prerelease = manifest.version.includes("-");
 if (!prerelease || process.env.REQUIRE_RELEASE_PLAN === "true") {
-  execFileSync("git", ["fetch", "origin", "main"], { stdio: "inherit" });
-  execFileSync("git", ["merge-base", "--is-ancestor", "HEAD", "origin/main"], { stdio: "inherit" });
+  runTool("git", ["fetch", "origin", "main"], { stdio: "inherit" });
+  runTool("git", ["merge-base", "--is-ancestor", "HEAD", "origin/main"], { stdio: "inherit" });
 }
 
 console.log(`package_key=${packageKey}`);

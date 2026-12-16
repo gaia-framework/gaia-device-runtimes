@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { runTool } from "./run-tool.ts";
 import { npmPackages, type PackageKey } from "./npm-model.ts";
 
 export function packCandidate(key: PackageKey, root = process.cwd()): void {
@@ -13,7 +14,7 @@ export function packCandidate(key: PackageKey, root = process.cwd()): void {
     || manifest.repository?.url !== "git+https://github.com/gaia-framework/gaia-device-runtimes.git") {
     throw new Error("Release requires the official public workspace manifest");
   }
-  const gitHead = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
+  const gitHead = runTool("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
   if (!/^[a-f0-9]{40}$/.test(gitHead) || (process.env.GITHUB_SHA && process.env.GITHUB_SHA !== gitHead)) {
     throw new Error("Checkout does not match the release commit");
   }
@@ -27,7 +28,7 @@ export function packCandidate(key: PackageKey, root = process.cwd()): void {
   } finally {
     fs.writeFileSync(manifestPath, original);
   }
-  const packed = JSON.parse(execFileSync("tar", ["-xOf", candidate, "package/package.json"], { encoding: "utf8" }));
+  const packed = JSON.parse(runTool("tar", ["-xOf", candidate, "package/package.json"], { encoding: "utf8" }));
   if (packed.name !== manifest.name || packed.version !== manifest.version || packed.gitHead !== gitHead
     || Object.values(packed.dependencies ?? {}).some(range => String(range).startsWith("workspace:"))) {
     throw new Error("Invalid packed workspace identity or unresolved runtime dependency");

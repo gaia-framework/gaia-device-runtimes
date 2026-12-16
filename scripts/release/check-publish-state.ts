@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import { runTool } from "./run-tool.ts";
 import { publicPackage } from "./publishedPackage.ts";
 
 const workspace = process.env.RELEASE_WORKSPACE?.trim();
@@ -25,8 +26,8 @@ if (typeof publishedGitHead !== "string" || typeof published.dist?.integrity !==
   throw new Error(`${specification} is missing registry gitHead or integrity metadata`);
 }
 
-execFileSync("git", ["cat-file", "-e", `${publishedGitHead}^{commit}`], { stdio: "inherit" });
-execFileSync("git", ["merge-base", "--is-ancestor", publishedGitHead, "HEAD"], {
+runTool("git", ["cat-file", "-e", `${publishedGitHead}^{commit}`], { stdio: "inherit" });
+runTool("git", ["merge-base", "--is-ancestor", publishedGitHead, "HEAD"], {
   stdio: "inherit",
 });
 

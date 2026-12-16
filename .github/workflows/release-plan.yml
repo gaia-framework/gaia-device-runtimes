@@ -88,7 +88,7 @@ jobs:
 
       - run: corepack enable
 
-      - run: yarn install --immutable
+      - run: yarn install --immutable --mode=skip-build
 
       - name: Prepare a reviewed version change without publishing
         id: changesets
@@ -152,7 +152,7 @@ jobs:
 
       - run: corepack enable
 
-      - run: yarn install --immutable
+      - run: yarn install --immutable --mode=skip-build
 
       - id: plan
         run: node scripts/release/prepare-npm-release.ts publish-targets >> "$GITHUB_OUTPUT"

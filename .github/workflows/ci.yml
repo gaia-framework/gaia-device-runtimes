@@ -90,7 +90,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          yarn install --immutable || { echo "::error::Immutable dependency install failed. Package validation is blocked."; exit 1; }
+          yarn install --immutable --mode=skip-build || { echo "::error::Immutable dependency install failed. Package validation is blocked."; exit 1; }
 
       - name: Build, type-check and test runtime packages and tooling
         run: yarn test
@@ -132,7 +132,7 @@ jobs:
 
       - name: Install firmware dependencies
         run: |
-          yarn install --immutable || { echo "::error::Immutable dependency install failed. Firmware validation is blocked."; exit 1; }
+          yarn install --immutable --mode=skip-build || { echo "::error::Immutable dependency install failed. Firmware validation is blocked."; exit 1; }
 
       - run: yarn firmware:check
 
@@ -149,7 +149,7 @@ jobs:
           archive="$RUNNER_TEMP/arduino-cli.tar.gz"
           mkdir -p "$destination"
 
-          curl --fail --silent --show-error --location --retry 3 \
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 \
             "https://github.com/arduino/arduino-cli/releases/download/v${ARDUINO_CLI_VERSION}/arduino-cli_${ARDUINO_CLI_VERSION}_Linux_64bit.tar.gz" \
             --output "$archive"
           printf '%s  %s\n' "$ARDUINO_CLI_SHA256" "$archive" | sha256sum --check --strict
