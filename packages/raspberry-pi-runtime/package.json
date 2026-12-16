@@ -1,6 +1,6 @@
 {
   "name": "@gaia-framework/raspberry-pi-runtime",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Official GAIA Raspberry Pi connected-device runtime",
   "license": "MIT",
   "type": "module",
