@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { repository } from "./platform.ts";
 
 interface GitRef { object: { sha: string; type: string } }
-interface Release { name: string; draft: boolean; prerelease: boolean; body: string; html_url: string }
+interface Release { name: string; draft: boolean; prerelease: boolean; body: string }
 
 export async function publishPlatform(version: string, sha: string, notes: string): Promise<void> {
   const tag = `v${version}`;
@@ -43,7 +43,7 @@ export async function publishPlatform(version: string, sha: string, notes: strin
     if (release.draft !== false || release.prerelease !== false || release.name !== tag || release.body?.replace(/\r\n/g, "\n").trimEnd() !== notes) {
       throw new Error(`Existing ${tag} release differs from the verified component list`);
     }
-    console.log(`Verified existing release ${release.html_url}`);
+    console.log(`Verified existing release https://github.com/${repository}/releases/tag/${tag}`);
   } else {
     await api("/releases", { tag_name: tag, target_commitish: sha, name: tag, body: notes, make_latest: "true" });
     console.log(`Published https://github.com/${repository}/releases/tag/${tag}`);

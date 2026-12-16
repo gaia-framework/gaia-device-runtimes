@@ -49,6 +49,7 @@ it("renders all changes since the last reachable platform tag and reproduces the
   assert.throws(() => platformNotes(root, "1.0.2", base, table), /changelog range/);
   const entries = ["## 1.0.2", "### Patch Changes", "- Latest fix.", "  - Nested detail.",
     "## 1.0.2-rc.1", "- RC fix.", "## 1.0.1", "- Intermediate fix.", "",
+    "   ~~~~md", "## 1.0.0", "~~~", "~~~~ extra", "### Minor Changes", "~~~~  ",
     "```md", "## 1.0.0", "```", "## 1.0.0", "- Old note."].join("\r\n");
   write(log, entries);
   const native = catalog.packages.find(p => p.suite === "trixie")!;
@@ -62,7 +63,7 @@ it("renders all changes since the last reachable platform tag and reproduces the
   const sha = git("rev-parse", "HEAD");
   const notes = platformNotes(root, "1.0.2", sha, table);
   for (const text of ["@gaia-framework/raspberry-pi-runtime (1.0.0 → 1.0.2)", "Latest fix.", "  - Nested detail.", "RC fix.", "Intermediate fix.",
-    "```md\n## 1.0.0\n```", `${before} → ${native.version}`, "Camera setup changed.", "## Upgrade notes"])
+    "### Minor Changes", "```md\n## 1.0.0\n```", `${before} → ${native.version}`, "Camera setup changed.", "## Upgrade notes"])
     assert.ok(notes.includes(text), text);
   assert.doesNotMatch(notes, /Old note|### Patch Changes|device-runtime-host|bookworm/);
   assert.ok(notes.endsWith("## Component versions\n\n" + table));

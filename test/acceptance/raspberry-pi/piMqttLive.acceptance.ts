@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { pathSegment, stripTrailingSlash } from "./apiPath.ts";
 
 const model = "example-provider/approval-demo";
 // Browser-cookie CSRF is bound to the configured frontend origin, even when the
@@ -45,7 +46,7 @@ async function main(): Promise<void> {
   ];
 
   const commandHistory = await session.request<{ commands: CommandHistoryItem[] }>(
-    `/connected-devices/${deviceId}/commands?limit=20`,
+    `/connected-devices/${pathSegment(deviceId)}/commands?limit=20`,
   );
 
   assert.ok(
@@ -106,7 +107,7 @@ async function runApprovalScenario(
   assert.ok(waiting.pendingApproval, `${name} never reached approval.`);
 
   await session.request(
-    `/runs/${runId}/approvals/${waiting.pendingApproval.approvalRequestId}/${decision}`,
+    `/runs/${runId}/approvals/${pathSegment(waiting.pendingApproval.approvalRequestId)}/${decision}`,
     { method: "POST" },
   );
 
@@ -148,7 +149,7 @@ async function createRun(name: string, operation: string, tools: string[]): Prom
     }),
   });
 
-  return run.runId;
+  return pathSegment(run.runId);
 }
 
 async function waitForRecovery(
@@ -289,10 +290,6 @@ function requireEnvironment(name: string): string {
   if (!value) throw new Error(`${name} is required.`);
 
   return value;
-}
-
-function stripTrailingSlash(value: string): string {
-  return value.replace(/\/+$/, "");
 }
 
 function delay(milliseconds: number): Promise<void> {

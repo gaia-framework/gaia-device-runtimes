@@ -1,6 +1,6 @@
-import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { runTool } from "./run-tool.ts";
 import { loadManifest, type NativeManifest } from "./apt/model.ts";
 import { npmPackages } from "./npm-packages.ts";
 
@@ -21,9 +21,9 @@ function packageChanges(file: string, previous: string, current: string): string
   let foundPrevious = false;
   let fence = "";
   for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
-    const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line);
     if (fence) {
-      if (marker && marker[1].startsWith(fence) && !marker[2].trim()) fence = "";
+      if (marker && marker[1].startsWith(fence) && !line.slice(marker[0].length).trim()) fence = "";
     } else if (marker) {
       fence = marker[1];
     } else {
@@ -49,7 +49,7 @@ function packageChanges(file: string, previous: string, current: string): string
 
 export function platformNotes(root: string, version: string, sha: string, table: string): string {
   if (!versionPattern.test(version)) throw new Error("Expected a stable platform version");
-  const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
+  const git = (...args: string[]) => runTool("git", args, { cwd: root, encoding: "utf8" });
   const previous = git("tag", "--merged", sha, "--sort=-version:refname", "--list", "v[0-9]*")
     .trim().split(/\r?\n/).find(tag => versionPattern.test(tag.slice(1)) && older(tag.slice(1), version));
   // The initial immutable release uses the original table-only format, including on retry.

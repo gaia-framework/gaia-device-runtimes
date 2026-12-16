@@ -210,7 +210,9 @@ test("only an exact anonymous registry 404 permits a new publication", async () 
   } };
   assert.deepEqual(await get(Response.json(metadata)), metadata);
   for (const bad of [null, {}, { ...metadata, name: "other" }, { ...metadata, version: "0.0.0" },
-    { ...metadata, gitHead: "main" }, { ...metadata, dist: {} }]) {
+    { ...metadata, gitHead: "a".repeat(40) + "\nforged=true" },
+    { ...metadata, dist: { ...metadata.dist, integrity: metadata.dist.integrity + "\nforged=true" } },
+    { ...metadata, gitHead: "--help" }, { ...metadata, gitHead: "main" }, { ...metadata, dist: {} }]) {
     await assert.rejects(get(Response.json(bad)), /Registry metadata/);
   }
 });
@@ -236,6 +238,22 @@ test("contribution checks scan merge-base additions, not the checkout or credent
   assert.throws(() => checkContribution(base, unsafe, directory), /Potential credential/);
   const whitespace = commit("config.txt", "trailing space \n");
   assert.throws(() => checkContribution(base, whitespace, directory), /whitespace/);
+
+  // The workflow runs a standalone copy of the base branch checker.
+  const checker = path.join(directory, "check-contribution.ts");
+  fs.copyFileSync(path.join(root, "scripts/ci/check-contribution.ts"), checker);
+  const env = { ...process.env };
+  if (process.platform === "linux" && env.RUNNER_ENVIRONMENT === "github-hosted") env.PATH = directory;
+  const check = (head: string) => execFileSync(process.execPath, [checker, base, head], {
+    cwd: directory, env, stdio: "pipe",
+  });
+  for (const ref of ["--help", "HEAD", clean.slice(1), clean + "\n", clean + "^"]) {
+    assert.throws(() => checkContribution(ref, clean, directory), /exact PR commit IDs/);
+    assert.throws(() => check(ref), /exact PR commit IDs/);
+  }
+  assert.doesNotThrow(() => check(clean));
+  assert.throws(() => check(unsafe), /Potential credential/);
+  assert.throws(() => check(whitespace), /whitespace/);
 });
 
 test("package retry comparison ignores compression metadata but catches dependency and implementation changes", context => {

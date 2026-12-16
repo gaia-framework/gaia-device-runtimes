@@ -25,6 +25,7 @@ on:
       - packaging/apt/native-packages.json
       - scripts/release/apt/**
       - scripts/release/native/**
+      - scripts/release/run-tool.ts
       - .github/workflows/native-packages.yml
       - .github/workflows/native-release.yml
       - scripts/release/github-release.ts
@@ -38,6 +39,7 @@ on:
       - packaging/apt/native-packages.json
       - scripts/release/apt/**
       - scripts/release/native/**
+      - scripts/release/run-tool.ts
       - .github/workflows/native-packages.yml
       - .github/workflows/native-release.yml
       - scripts/release/github-release.ts
