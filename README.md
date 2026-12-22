@@ -1,6 +1,6 @@
 # GAIA Device Runtimes
 
-[![CI](https://github.com/gaia-framework/gaia-device-runtimes/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gaia-framework/gaia-device-runtimes/actions/workflows/ci.yml) [![SonarQube Cloud Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=gaia-framework_gaia-device-runtimes&metric=alert_status)](https://sonarcloud.io/dashboard?id=gaia-framework_gaia-device-runtimes)
+[![Device Runtimes CI on main](https://github.com/gaia-framework/gaia-device-runtimes/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gaia-framework/gaia-device-runtimes/actions/workflows/ci.yml) [![SonarQube Cloud Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=gaia-framework_gaia-device-runtimes&metric=alert_status)](https://sonarcloud.io/dashboard?id=gaia-framework_gaia-device-runtimes)
 
 Run a Raspberry Pi or USB-connected Arduino as a device on a [GAIA Framework](https://github.com/gaia-framework/gaia-framework) backend. Choose the runtime by **which device should appear in the app**:
 
