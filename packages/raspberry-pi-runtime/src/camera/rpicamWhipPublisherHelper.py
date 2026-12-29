@@ -241,6 +241,7 @@ class PublisherMonitor:
         self.last_repair_capability = None
         self.last_access_unit_stats = None
 
+    # Each GLib timer must keep running while the pipeline is live, even before metrics arrive.
     def report_access_unit_stats(self):
         current = (
             self.timing_stats["buffers"],
@@ -266,28 +267,26 @@ class PublisherMonitor:
 
     def report_repair_capability(self):
         capability = self.repair_capability()
-        if capability is None:
-            return True
-        offered, negotiated = capability
-        current = (offered, negotiated, len(self.retransmission_senders))
-        if current != self.last_repair_capability:
-            self.last_repair_capability = current
-            report_status(
-                f"rtp_repair offered={1 if offered else 0} "
-                f"negotiated={1 if negotiated else 0} senders={current[2]}"
-            )
+        if capability is not None:
+            offered, negotiated = capability
+            current = (offered, negotiated, len(self.retransmission_senders))
+            if current != self.last_repair_capability:
+                self.last_repair_capability = current
+                report_status(
+                    f"rtp_repair offered={1 if offered else 0} "
+                    f"negotiated={1 if negotiated else 0} senders={current[2]}"
+                )
         return True
 
     def report_retransmission_stats(self):
-        if not self.retransmission_senders:
-            return True
-        current = (
-            sum(sender.get_property("num-rtx-requests") for sender in self.retransmission_senders),
-            sum(sender.get_property("num-rtx-packets") for sender in self.retransmission_senders),
-        )
-        if current != self.last_retransmission_stats:
-            self.last_retransmission_stats = current
-            report_status(f"rtp_retransmission requests={current[0]} fulfilled={current[1]}")
+        if self.retransmission_senders:
+            current = (
+                sum(sender.get_property("num-rtx-requests") for sender in self.retransmission_senders),
+                sum(sender.get_property("num-rtx-packets") for sender in self.retransmission_senders),
+            )
+            if current != self.last_retransmission_stats:
+                self.last_retransmission_stats = current
+                report_status(f"rtp_retransmission requests={current[0]} fulfilled={current[1]}")
         return True
 
     def on_message(self, _, message):
