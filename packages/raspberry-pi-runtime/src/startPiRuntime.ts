@@ -3,11 +3,15 @@ import { ActionExecutorCore, type DeviceActionDescriptor } from "@gaia-framework
 import {
   createLocalAgentSession,
   startLocalAgentService,
+  type ConnectedDeviceActionAvailability,
+  type DeviceEventDescriptor,
+  type LocalAgentCapabilitySnapshot,
+  type LocalAgentLifecycleEvent,
+  type LocalAgentService,
   type ConnectedDeviceComponent,
   type DeviceRuntimeMqttCredential,
   type RealtimeMediaRuntimeSource,
 } from "@gaia-framework/local-agent";
-import type { ConnectedDeviceActionAvailability, DeviceEventDescriptor, LocalAgentCapabilitySnapshot, LocalAgentLifecycleEvent, LocalAgentService } from "@gaia-framework/local-agent";
 import { PiHardware } from "./hardware/PiHardware.js";
 import { createPiHardwareFromEnv } from "./hardware/createPiHardwareFromEnv.js";
 import { registerPiActions } from "./actions/registerPiActions.js";
@@ -19,6 +23,7 @@ import { PiCameraActivityCoordinator } from "./camera/PiCameraActivityCoordinato
 import {
   RpicamWhipPublisher,
   type PiRealtimeMediaPublisherReadiness,
+  type PiRealtimeMediaPublisherDiagnostic,
 } from "./camera/RpicamWhipPublisher.js";
 
 const temperatureEventSensorId = "bench";
@@ -75,20 +80,7 @@ export async function startPiRuntime(options: StartPiRuntimeOptions): Promise<Lo
     await hardware.initialize();
     await camera?.initialize();
 
-    if (arduino) {
-      try {
-        await arduino.initialize();
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-
-        if (arduino.isRequired()) {
-          throw new Error(`Required Pi Arduino subsystem failed to initialize: ${message}`);
-        }
-
-        console.warn(`Pi device runtime Arduino subsystem unavailable: ${message}`);
-        arduino.markUnavailable(message);
-      }
-    }
+    if (arduino) await initializeArduino(arduino);
 
     const core = new ActionExecutorCore();
 
@@ -96,39 +88,7 @@ export async function startPiRuntime(options: StartPiRuntimeOptions): Promise<Lo
 
     const realtimeMediaSetup = await resolvePiRealtimeMediaSetup(
       options.realtimeMediaSources,
-      camera && readBooleanEnvironment("GAIA_PI_REALTIME_MEDIA_ENABLED")
-        ? new RpicamWhipPublisher(cameraActivity, undefined, undefined, diagnostic => {
-          if (diagnostic.phase === "rtp_retransmission") {
-            console.info(
-              `Pi realtime-media RTP repair requests=${diagnostic.requests} fulfilled=${diagnostic.fulfilledRequests}`,
-            );
-
-            return;
-          }
-
-          if (diagnostic.phase === "rtp_repair_capability") {
-            console.info(
-              `Pi realtime-media RTP repair offered=${diagnostic.offered} `
-              + `negotiated=${diagnostic.negotiated} senders=${diagnostic.senders}`,
-            );
-
-            return;
-          }
-
-          if (diagnostic.phase === "h264_access_units") {
-            console.info(
-              `Pi realtime-media H.264 access units buffers=${diagnostic.buffers} `
-              + `frames=${diagnostic.frames} headers=${diagnostic.headers}`,
-            );
-
-            return;
-          }
-
-          const retry = diagnostic.retryDelayMs === undefined ? "" : `; retry in ${diagnostic.retryDelayMs}ms`;
-
-          console.warn(`Pi realtime-media publisher ${diagnostic.phase} (${diagnostic.reason}${retry})`);
-        })
-        : undefined,
+      createRealtimePublisher(camera, cameraActivity),
     );
 
     if (realtimeMediaSetup.failureCode) {
@@ -243,12 +203,7 @@ export async function startPiRuntime(options: StartPiRuntimeOptions): Promise<Lo
       transport: options.transport ?? "local_agent_websocket",
       physicalLink: options.transport === "mqtt" ? "mqtt" : "websocket",
       mqtt: options.mqtt ? { ...options.mqtt, deviceId: options.deviceId ?? "" } : undefined,
-      commandJournal: options.transport === "mqtt" && options.commandJournalStorageDirectory
-        ? { storageDirectory: options.commandJournalStorageDirectory }
-        : undefined,
-      artifactDelivery: options.artifactDeliveryStorageDirectory
-        ? { storageDirectory: options.artifactDeliveryStorageDirectory }
-        : undefined,
+      ...deliveryOptions(options),
       components: initialCapabilities.components,
       core,
       supportedActions: initialCapabilities.supportedActions,
@@ -561,6 +516,70 @@ export async function startPiRuntime(options: StartPiRuntimeOptions): Promise<Lo
       });
     }
   }
+}
+
+async function initializeArduino(arduino: PiArduinoController): Promise<void> {
+  try {
+    await arduino.initialize();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+
+    if (arduino.isRequired()) {
+      throw new Error(`Required Pi Arduino subsystem failed to initialize: ${message}`);
+    }
+
+    console.warn(`Pi device runtime Arduino subsystem unavailable: ${message}`);
+    arduino.markUnavailable(message);
+  }
+}
+
+function createRealtimePublisher(camera: PiCamera | undefined, cameraActivity: PiCameraActivityCoordinator) {
+  if (!camera || !readBooleanEnvironment("GAIA_PI_REALTIME_MEDIA_ENABLED")) return undefined;
+
+  return new RpicamWhipPublisher(cameraActivity, undefined, undefined, reportMediaDiagnostic);
+}
+
+function reportMediaDiagnostic(diagnostic: PiRealtimeMediaPublisherDiagnostic): void {
+  if (diagnostic.phase === "rtp_retransmission") {
+    console.info(
+      `Pi realtime-media RTP repair requests=${diagnostic.requests} fulfilled=${diagnostic.fulfilledRequests}`,
+    );
+
+    return;
+  }
+
+  if (diagnostic.phase === "rtp_repair_capability") {
+    console.info(
+      `Pi realtime-media RTP repair offered=${diagnostic.offered} `
+      + `negotiated=${diagnostic.negotiated} senders=${diagnostic.senders}`,
+    );
+
+    return;
+  }
+
+  if (diagnostic.phase === "h264_access_units") {
+    console.info(
+      `Pi realtime-media H.264 access units buffers=${diagnostic.buffers} `
+      + `frames=${diagnostic.frames} headers=${diagnostic.headers}`,
+    );
+
+    return;
+  }
+
+  const retry = diagnostic.retryDelayMs === undefined ? "" : `; retry in ${diagnostic.retryDelayMs}ms`;
+
+  console.warn(`Pi realtime-media publisher ${diagnostic.phase} (${diagnostic.reason}${retry})`);
+}
+
+function deliveryOptions(options: StartPiRuntimeOptions) {
+  return {
+    commandJournal: options.transport === "mqtt" && options.commandJournalStorageDirectory
+      ? { storageDirectory: options.commandJournalStorageDirectory }
+      : undefined,
+    artifactDelivery: options.artifactDeliveryStorageDirectory
+      ? { storageDirectory: options.artifactDeliveryStorageDirectory }
+      : undefined,
+  };
 }
 
 interface ReadinessCapableRealtimeMediaSource extends RealtimeMediaRuntimeSource {

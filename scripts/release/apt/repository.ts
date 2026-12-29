@@ -219,6 +219,35 @@ export function generateRepository(root: string, fingerprint: string, now = new 
   fs.writeFileSync(path.join(root, "fingerprint.txt"), `${fingerprint}\n`);
 }
 
+const allowedRootFiles = new Set(["catalog.json", "gaia-archive-keyring.gpg", "fingerprint.txt", "index.html", "install.sh"]);
+
+function isRepositoryMetadata(relative: string): boolean {
+  const match = /^dists\/(bookworm|trixie)\/(.+)$/.exec(relative);
+  if (!match) return false;
+  const metadata = match[2];
+  if (["Release", "InRelease", "Release.gpg"].includes(metadata)) return true;
+
+  return /^(main|testing)\/binary-arm64\/(Packages(\.gz)?|by-hash\/(SHA256\/[a-f0-9]{64}|SHA512\/[a-f0-9]{128}))$/.test(metadata);
+}
+
+function verifyPublicFile(file: string, relative: string): void {
+  if (relative.includes("/by-hash/")) {
+    const algorithm = path.basename(path.dirname(file)).toLowerCase();
+
+    if (createHash(algorithm).update(fs.readFileSync(file)).digest("hex") !== path.basename(file)) {
+      throw new Error("Retained index hash mismatch");
+    }
+  }
+
+  if (!file.endsWith(".deb") && !file.endsWith(".crate") && !file.endsWith(".gz") && !file.endsWith(".gpg")) {
+    const content = fs.readFileSync(file, "utf8");
+
+    if (/BEGIN (?:PGP PRIVATE KEY BLOCK|OPENSSH PRIVATE KEY|RSA PRIVATE KEY)|github_pat_|gh[pousr]_\w{20,}/.test(content)) {
+      throw new Error("Potential credential material in public output");
+    }
+  }
+}
+
 export function auditSite(root: string): void {
   const catalog = readCatalog(root);
   const poolPaths = new Set(catalog.packages.map(item => item.filename));
@@ -226,8 +255,6 @@ export function auditSite(root: string): void {
     ...(item.suite === "bookworm" ? ["Cargo.lock"] : [])]
     .map(name => `sources/${item.suite}/${item.version}/${item.sourceSha256}/${name}`)));
   const sbomPaths = new Set(catalog.packages.map(item => `sbom/${packageFilename(item)}.spdx.json`));
-  const allowedRootFiles = new Set(["catalog.json", "gaia-archive-keyring.gpg", "fingerprint.txt", "index.html", "install.sh"]);
-  const allowedMetadata = /^dists\/(bookworm|trixie)\/(Release|InRelease|Release\.gpg|(main|testing)\/binary-arm64\/(Packages(\.gz)?|by-hash\/(SHA256\/[a-f0-9]{64}|SHA512\/[a-f0-9]{128})))$/;
 
   function inspect(directory: string): void {
     for (const item of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -254,25 +281,11 @@ export function auditSite(root: string): void {
       }
 
       if (!allowedRootFiles.has(relative) && !poolPaths.has(relative)
-        && !allowedMetadata.test(relative) && !sourcePaths.has(relative) && !sbomPaths.has(relative)) {
+        && !isRepositoryMetadata(relative) && !sourcePaths.has(relative) && !sbomPaths.has(relative)) {
         throw new Error("File is not in the public output allowlist");
       }
 
-      if (relative.includes("/by-hash/")) {
-        const algorithm = path.basename(path.dirname(file)).toLowerCase();
-
-        if (createHash(algorithm).update(fs.readFileSync(file)).digest("hex") !== item.name) {
-          throw new Error("Retained index hash mismatch");
-        }
-      }
-
-      if (!file.endsWith(".deb") && !file.endsWith(".crate") && !file.endsWith(".gz") && !file.endsWith(".gpg")) {
-        const content = fs.readFileSync(file, "utf8");
-
-        if (/BEGIN (?:PGP PRIVATE KEY BLOCK|OPENSSH PRIVATE KEY|RSA PRIVATE KEY)|github_pat_|gh[pousr]_\w{20,}/.test(content)) {
-          throw new Error("Potential credential material in public output");
-        }
-      }
+      verifyPublicFile(file, relative);
     }
   }
 

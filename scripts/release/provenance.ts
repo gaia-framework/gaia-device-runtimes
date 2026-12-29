@@ -55,7 +55,8 @@ function writeProvenance(): void {
 
   const subject = names.map(name => ({ name, digest: { sha256: sha256(fs.readFileSync(path.join(directory, name))) } }));
 
-  fs.writeFileSync(path.join(directory, "SHA256SUMS"), `${subject.map(item => `${item.digest.sha256}  ${item.name}`).join("\n")}\n`);
+  const lines = subject.map(item => `${item.digest.sha256}  ${item.name}`);
+  fs.writeFileSync(path.join(directory, "SHA256SUMS"), `${lines.join("\n")}\n`);
   fs.writeFileSync(path.join(directory, "provenance.intoto.json"), `${JSON.stringify({
     _type: "https://in-toto.io/Statement/v1",
     subject,

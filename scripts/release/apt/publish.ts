@@ -185,11 +185,11 @@ export function publish(): void {
     const revision = item.version.slice(item.version.lastIndexOf("-") + 1);
     const upstream = item.version.slice(0, item.version.lastIndexOf("-"));
 
-    fs.writeFileSync(path.join(root, source, "build.sh"), `#!/usr/bin/env sh
+    fs.writeFileSync(path.join(root, source, "build.sh"), String.raw`#!/usr/bin/env sh
 set -eu
 cd "$(dirname "$0")"
-docker build --platform linux/arm64 --target artifact \\
-  --build-arg PLUGIN_VERSION='${upstream}' --build-arg PACKAGE_REVISION='${revision}' \\
+docker build --platform linux/arm64 --target artifact \
+  --build-arg PLUGIN_VERSION='${upstream}' --build-arg PACKAGE_REVISION='${revision}' \
   --build-arg PLUGIN_SHA256='${item.sourceSha256}' --output type=local,dest=out .
 `);
 

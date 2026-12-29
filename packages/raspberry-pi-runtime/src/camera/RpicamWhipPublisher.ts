@@ -198,6 +198,29 @@ export class RpicamWhipPublisher implements RealtimeMediaRuntimeSource {
       throw error;
     }
 
+    const reconnect = async (): Promise<RealtimeMediaPublisherCloseResult | undefined> => {
+      while (!activeAttempt && !stopping && !signal.aborted) {
+        await abortableDelay(reconnectDelayMs, signal);
+        if (stopping || signal.aborted) return { state: "stopped" };
+        if (!hasUnexpiredPublisherLease(leaseExpiresAt)) {
+          return { state: "expired", reason: "publisher_lease_expired" };
+        }
+        try {
+          activeAttempt = await startAttempt();
+          reconnectDelayMs = 1_000;
+          for (const listener of listeners) listener("live");
+        } catch (error) {
+          this.reportDiagnostic({
+            phase: "retry_failed",
+            reason: readPublisherFailureCode(error),
+            retryDelayMs: reconnectDelayMs,
+          });
+          reconnectDelayMs = Math.min(MAXIMUM_RECONNECT_DELAY_MS, reconnectDelayMs * 2);
+        }
+      }
+      return undefined;
+    };
+
     const run = async (): Promise<RealtimeMediaPublisherCloseResult> => {
       try {
         while (activeAttempt) {
@@ -209,25 +232,8 @@ export class RpicamWhipPublisher implements RealtimeMediaRuntimeSource {
             return { state: "expired", reason: "publisher_lease_expired" };
           }
           for (const listener of listeners) listener("reconnecting", result.reason ?? "publisher_interrupted");
-          while (!activeAttempt && !stopping && !signal.aborted) {
-            await abortableDelay(reconnectDelayMs, signal);
-            if (stopping || signal.aborted) return { state: "stopped" };
-            if (!hasUnexpiredPublisherLease(leaseExpiresAt)) {
-              return { state: "expired", reason: "publisher_lease_expired" };
-            }
-            try {
-              activeAttempt = await startAttempt();
-              reconnectDelayMs = 1_000;
-              for (const listener of listeners) listener("live");
-            } catch (error) {
-              this.reportDiagnostic({
-                phase: "retry_failed",
-                reason: readPublisherFailureCode(error),
-                retryDelayMs: reconnectDelayMs,
-              });
-              reconnectDelayMs = Math.min(MAXIMUM_RECONNECT_DELAY_MS, reconnectDelayMs * 2);
-            }
-          }
+          const terminal = await reconnect();
+          if (terminal) return terminal;
         }
         return { state: "failed", reason: "publisher_unavailable" };
       } catch {

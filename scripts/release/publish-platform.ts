@@ -40,7 +40,7 @@ export async function publishPlatform(version: string, sha: string, notes: strin
 
   const release = await api<Release>(`/releases/tags/${tag}`, undefined, true);
   if (release) {
-    if (release.draft !== false || release.prerelease !== false || release.name !== tag || release.body?.replace(/\r\n/g, "\n").trimEnd() !== notes) {
+    if (release.draft !== false || release.prerelease !== false || release.name !== tag || release.body?.replaceAll("\r\n", "\n").trimEnd() !== notes) {
       throw new Error(`Existing ${tag} release differs from the verified component list`);
     }
     console.log(`Verified existing release https://github.com/${repository}/releases/tag/${tag}`);

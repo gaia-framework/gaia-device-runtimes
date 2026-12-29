@@ -7,7 +7,7 @@ import { buildInputFingerprint, loadNativeBuilds } from "./builds.ts";
 import { assertNativeSubjects } from "./assets.ts";
 
 const tag = process.env.NATIVE_TAG;
-const match = tag?.match(/^native-(bookworm|trixie)-v([0-9]+\.[0-9]+\.[0-9]+-[1-9][0-9]*)$/);
+const match = tag?.match(/^native-(bookworm|trixie)-v(\d+\.\d+\.\d+-[1-9]\d*)$/);
 
 if (!tag || !match) throw new Error("Expected an exact native package release tag");
 
