@@ -13,12 +13,8 @@ function older(left: string, right: string): boolean {
   return first >= 0 && a[first] < b[first];
 }
 
-// Changesets writes newest-first version headings. Keep the Markdown in each entry,
-// including nested bullets and examples, while dropping generated severity headings.
-function packageChanges(file: string, previous: string, current: string): string {
-  const entries: string[] = [];
-  let collecting = false;
-  let foundPrevious = false;
+// Code examples can contain version headings and generated section names.
+function* changelogLines(file: string): Generator<{ line: string; version?: string }> {
   let fence = "";
   for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
     const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line);
@@ -29,16 +25,28 @@ function packageChanges(file: string, previous: string, current: string): string
     } else {
       const heading = /^## (\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)\s*$/.exec(line);
       if (heading) {
-        if (heading[1] === previous) {
-          foundPrevious = true;
-          break;
-        }
-        if (heading[1] === current) collecting = true;
+        yield { line, version: heading[1] };
         continue;
       }
       if (/^### (Major|Minor|Patch) Changes\s*$/.test(line)) continue;
     }
-    if (collecting) entries.push(line);
+    yield { line };
+  }
+}
+
+// Changesets writes newest-first version headings. Keep the Markdown in each entry,
+// including nested bullets and examples, while dropping generated severity headings.
+function packageChanges(file: string, previous: string, current: string): string {
+  const entries: string[] = [];
+  let collecting = false;
+  let foundPrevious = false;
+  for (const { line, version } of changelogLines(file)) {
+    if (version === previous) {
+      foundPrevious = true;
+      break;
+    }
+    if (version === current) collecting = true;
+    if (collecting && !version) entries.push(line);
   }
   const changes = entries.join("\n").trim();
   if (!collecting || !foundPrevious || !changes || !older(previous, current)) {
@@ -58,6 +66,14 @@ export function platformNotes(root: string, version: string, sha: string, table:
     throw new Error("Missing previous reachable platform tag");
   }
 
+  const changes = componentChanges(root, previous, git);
+  const file = path.join(root, "docs", "release-notes", `v${version}.md`);
+  const extra = existsSync(file) ? readFileSync(file, "utf8").replaceAll("\r\n", "\n").trim() : "";
+  if (!changes.length && !extra) changes.push(`Component versions are unchanged since ${previous}.`);
+  return ["## What changed", ...changes, extra, "## Component versions", table].filter(Boolean).join("\n\n");
+}
+
+function componentChanges(root: string, previous: string, git: (...args: string[]) => string): string[] {
   const changes: string[] = [];
   for (const pkg of Object.values(npmPackages)) {
     const before = JSON.parse(git("show", `${previous}:${pkg.manifest}`)).version;
@@ -77,9 +93,5 @@ export function platformNotes(root: string, version: string, sha: string, table:
   }
 
   if (nativeChanges.length) changes.push("### Native packages\n\n" + nativeChanges.join("\n"));
-
-  const file = path.join(root, "docs", "release-notes", `v${version}.md`);
-  const extra = existsSync(file) ? readFileSync(file, "utf8").replaceAll("\r\n", "\n").trim() : "";
-  if (!changes.length && !extra) changes.push(`Component versions are unchanged since ${previous}.`);
-  return ["## What changed", ...changes, extra, "## Component versions", table].filter(Boolean).join("\n\n");
+  return changes;
 }

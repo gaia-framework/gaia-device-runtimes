@@ -102,6 +102,36 @@ def write(message):
     sys.stdout.flush()
 
 
+def handle_line_command(controller, message, output_lines, input_lines):
+    command = message.get("command")
+    if command == "set":
+        line = int(message["line"])
+        if line not in output_lines:
+            raise ValueError(f"GPIO output line {line} was not requested")
+        controller.set(line, bool(message.get("value")))
+        return {}
+    if command == "read":
+        line = int(message["line"])
+        if line not in input_lines:
+            raise ValueError(f"GPIO input line {line} was not requested")
+        return {"value": controller.read(line)}
+    raise ValueError(f"Unsupported command: {command}")
+
+
+def close_controller(controller, output_lines):
+    for line in output_lines:
+        controller.set(line, False)
+    controller.close()
+
+
+def close_on_exit(controller, output_lines):
+    try:
+        close_controller(controller, output_lines)
+    except Exception:
+        # Preserve the original command error or end-of-input result.
+        pass
+
+
 def main():
     parser = argparse.ArgumentParser(description="GAIA Raspberry Pi libgpiod helper")
     parser.add_argument("--chip", required=True)
@@ -137,30 +167,14 @@ def main():
                 message_id = str(message.get("id", ""))
                 command = message.get("command")
 
-                if command == "set":
-                    line = int(message["line"])
-                    if line not in output_lines:
-                        raise ValueError(f"GPIO output line {line} was not requested")
-                    controller.set(line, bool(message.get("value")))
-                    write({"id": message_id, "ok": True})
-                    continue
-
-                if command == "read":
-                    line = int(message["line"])
-                    if line not in input_lines:
-                        raise ValueError(f"GPIO input line {line} was not requested")
-                    write({"id": message_id, "ok": True, "value": controller.read(line)})
-                    continue
-
                 if command == "close":
-                    for line in output_lines:
-                        controller.set(line, False)
-                    controller.close()
+                    close_controller(controller, output_lines)
                     controller = None
                     write({"id": message_id, "ok": True})
                     return
 
-                raise ValueError(f"Unsupported command: {command}")
+                response = handle_line_command(controller, message, output_lines, input_lines)
+                write({"id": message_id, "ok": True, **response})
             except Exception as error:
                 write({"id": str(message.get("id", "")) if "message" in locals() else "", "ok": False, "error": str(error)})
     except Exception as error:
@@ -168,12 +182,7 @@ def main():
         return 1
     finally:
         if controller is not None:
-            try:
-                for line in output_lines:
-                    controller.set(line, False)
-                controller.close()
-            except Exception:
-                pass
+            close_on_exit(controller, output_lines)
 
     return 0
 
