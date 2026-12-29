@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 function commitId(value: string): string {
-  const match = /^[a-f0-9]{40}$/.exec(value);
+  const match = value?.match(/^[a-f0-9]{40}$/);
   if (!match) throw new Error("Expected exact PR commit IDs");
   return match[0];
 }
