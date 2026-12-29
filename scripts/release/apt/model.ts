@@ -15,7 +15,7 @@ export const priorArchiveVersions = { bookworm: "0.11.4-3", trixie: "0.15.3-1" }
 // Our release format is the numeric subset of Debian versions: X.Y.Z-R, no epochs or suffixes.
 export function compareNativeVersions(a: string, b: string): number {
   const parts = (version: string) => {
-    if (!/^(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)-[1-9][0-9]*$/.test(version)) {
+    if (!/^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)-[1-9]\d*$/.test(version)) {
       throw new Error("Invalid stable Debian version");
     }
     return version.split(/[.-]/).map(BigInt);
@@ -73,7 +73,7 @@ export function sha256(data: Buffer | string): string {
 
 export function packageFilename(item: Pick<NativePackage, "name" | "version" | "architecture">): string {
   if (!/^gaia-[a-z0-9][a-z0-9+.-]*$/.test(item.name)
-    || !/^[0-9][a-zA-Z0-9.+~:-]*$/.test(item.version)
+    || !/^\d[a-zA-Z0-9.+~:-]*$/.test(item.version)
     || item.architecture !== "arm64") {
     throw new Error("Invalid native package identity");
   }

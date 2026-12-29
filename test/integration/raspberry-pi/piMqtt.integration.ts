@@ -126,15 +126,16 @@ test("Pi runtime delivers commands and events over authenticated TLS MQTT 5", { 
     lightLine: 17,
     motionLine: 18,
     gpioDriver: {
-      initialize: async () => undefined,
-      dispose: async () => { disposed = true; },
-      setOutput: async (_line, on) => {
+      initialize: () => Promise.resolve(),
+      dispose: () => { disposed = true; return Promise.resolve(); },
+      setOutput: (_line, on) => {
         if (on) lightExecutions++;
+        return Promise.resolve();
       },
-      readInput: async () => {
+      readInput: () => {
         reads++;
 
-        return motion;
+        return Promise.resolve(motion);
       },
     },
   });

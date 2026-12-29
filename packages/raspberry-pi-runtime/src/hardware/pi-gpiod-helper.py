@@ -10,7 +10,7 @@ class GpiodV2Controller:
         import gpiod
         from gpiod.line import Direction, Value
 
-        self.Value = Value
+        self.value_type = Value
         try:
             from gpiod.line import Bias
             input_settings = (
@@ -31,17 +31,14 @@ class GpiodV2Controller:
                     output_value=Value.INACTIVE,
                 )
                 for line in output_lines
-            } | {
-                line: input_settings
-                for line in input_lines
-            },
+            } | dict.fromkeys(input_lines, input_settings),
         )
 
     def set(self, line, value):
-        self.request.set_value(line, self.Value.ACTIVE if value else self.Value.INACTIVE)
+        self.request.set_value(line, self.value_type.ACTIVE if value else self.value_type.INACTIVE)
 
     def read(self, line):
-        return self.request.get_value(line) == self.Value.ACTIVE
+        return self.request.get_value(line) == self.value_type.ACTIVE
 
     def close(self):
         self.request.release()

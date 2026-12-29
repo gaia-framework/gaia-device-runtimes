@@ -3,11 +3,15 @@ import { ActionExecutorCore, type DeviceActionDescriptor } from "@gaia-framework
 import {
   createLocalAgentSession,
   startLocalAgentService,
+  type ConnectedDeviceActionAvailability,
+  type DeviceEventDescriptor,
+  type LocalAgentCapabilitySnapshot,
+  type LocalAgentLifecycleEvent,
+  type LocalAgentService,
   type ConnectedDeviceComponent,
   type DeviceRuntimeMqttCredential,
   type RealtimeMediaRuntimeSource,
 } from "@gaia-framework/local-agent";
-import type { ConnectedDeviceActionAvailability, DeviceEventDescriptor, LocalAgentCapabilitySnapshot, LocalAgentLifecycleEvent, LocalAgentService } from "@gaia-framework/local-agent";
 import { PiHardware } from "./hardware/PiHardware.js";
 import { createPiHardwareFromEnv } from "./hardware/createPiHardwareFromEnv.js";
 import { registerPiActions } from "./actions/registerPiActions.js";

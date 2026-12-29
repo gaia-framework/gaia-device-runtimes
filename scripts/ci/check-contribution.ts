@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 function commitId(value: string): string {
-  const match = value?.match(/^[a-f0-9]{40}$/);
+  const match = /^[a-f0-9]{40}$/.exec(value);
   if (!match) throw new Error("Expected exact PR commit IDs");
   return match[0];
 }
@@ -27,7 +27,7 @@ export function checkContribution(base: string, head: string, cwd = process.cwd(
   } catch {
     throw new Error("PR diff could not be scanned completely");
   }
-  const token = /\b(?:gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{82}|npm_[A-Za-z0-9]{36,255})\b/;
+  const token = /\b(?:gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_\w{82}|npm_[A-Za-z0-9]{36,255})\b/;
   const key = /^\s*-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----\s*$/;
   let inHunk = false;
   for (const line of diff.split(/\r?\n/)) {

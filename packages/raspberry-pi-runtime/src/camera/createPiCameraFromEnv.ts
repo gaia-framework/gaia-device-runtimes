@@ -31,7 +31,7 @@ export function createPiCameraFromEnv(activityCoordinator?: PiCameraActivityCoor
 
 function isRaspberryPi(): boolean {
   try {
-    const model = fs.readFileSync("/proc/device-tree/model", "utf8").replace(/\0/g, "").toLowerCase();
+    const model = fs.readFileSync("/proc/device-tree/model", "utf8").replaceAll("\0", "").toLowerCase();
     return model.includes("raspberry pi");
   } catch {
     return false;

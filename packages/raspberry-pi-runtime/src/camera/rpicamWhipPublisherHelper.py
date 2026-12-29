@@ -228,7 +228,7 @@ def main():
 
     try:
         endpoint, token, frame_rate = read_grant()
-    except (OSError, ValueError, TypeError, RuntimeError, json.JSONDecodeError):
+    except (OSError, ValueError, TypeError, RuntimeError):
         report_status("realtime_media_publisher_start_failed")
         return 2
 

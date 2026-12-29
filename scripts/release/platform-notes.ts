@@ -79,7 +79,7 @@ export function platformNotes(root: string, version: string, sha: string, table:
   if (nativeChanges.length) changes.push("### Native packages\n\n" + nativeChanges.join("\n"));
 
   const file = path.join(root, "docs", "release-notes", `v${version}.md`);
-  const extra = existsSync(file) ? readFileSync(file, "utf8").replace(/\r\n/g, "\n").trim() : "";
+  const extra = existsSync(file) ? readFileSync(file, "utf8").replaceAll("\r\n", "\n").trim() : "";
   if (!changes.length && !extra) changes.push(`Component versions are unchanged since ${previous}.`);
   return ["## What changed", ...changes, extra, "## Component versions", table].filter(Boolean).join("\n\n");
 }
