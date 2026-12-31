@@ -1,5 +1,14 @@
 # @gaia-framework/device-runtime-host
 
+## 1.0.4
+
+### Patch Changes
+
+- 5d05ad4: Keep Raspberry Pi device detection, GPIO input settings and camera error handling consistent while simplifying the hardware adapters. Keep the host CLI’s exit status and error messages intact while awaiting startup.
+- 56e839d: Use the Local Agent 1.6.0, Action Executor Core 1.3.0 and Device Runtime Core 1.3.4 packages from GAIA Framework 1.19.0 in the device host. Existing Pi and Arduino integrations keep their supported peer ranges.
+- Updated dependencies [5d05ad4]
+  - @gaia-framework/raspberry-pi-runtime@1.0.3
+
 ## 1.0.3
 
 ### Patch Changes
