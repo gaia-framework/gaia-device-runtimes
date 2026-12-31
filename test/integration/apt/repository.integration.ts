@@ -137,11 +137,11 @@ for (const original of manifest) {
 
       assert.ok(fs.existsSync(deb));
 
-      // Use a disposable dpkg root, never the host's installed package database.
+      // The unprivileged test user owns this disposable dpkg root and its package database.
       const install = path.join(state, "installed");
 
       fs.mkdirSync(install, { recursive: true });
-      command("dpkg", ["--force-architecture", "--force-script-chrootless", `--root=${install}`, "--install", deb]);
+      command("dpkg", ["--force-not-root", "--force-architecture", "--force-script-chrootless", `--root=${install}`, "--install", deb]);
 
       assert.equal(fs.readFileSync(path.join(install, "usr/share/gaia-apt-test/version"), "utf8"), version);
     }
