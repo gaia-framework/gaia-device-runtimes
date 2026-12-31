@@ -91,7 +91,7 @@ export async function startMosquittoBroker() {
   }
 }
 
-async function docker(...arguments_: string[]) {
+function docker(...arguments_: string[]) {
   return execute("docker", arguments_, { timeout: 120_000, maxBuffer: 1024 * 1024, windowsHide: true });
 }
 

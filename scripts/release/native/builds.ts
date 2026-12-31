@@ -40,7 +40,7 @@ export function loadNativeBuilds(root: string, commit?: string): NativeBuild[] {
 
     if (!suites.includes(item.suite) || seen.has(item.suite) || item.name !== expected[0]
       || item.gstreamer !== expected[1] || item.element !== expected[2] || item.architecture !== "arm64"
-      || !/^[0-9]+\.[0-9]+\.[0-9]+$/.test(item.upstreamVersion)
+      || !/^\d+\.\d+\.\d+$/.test(item.upstreamVersion)
       || !Number.isSafeInteger(item.revision) || item.revision < 1 || item.revision > 1_000_000
       || item.context !== `packaging/raspberry-pi/${item.suite}`
       || item.sourceUrl !== nativeCrateUrl(item.suite, item.upstreamVersion)
@@ -77,7 +77,7 @@ export function buildInputFingerprint(root: string, build: NativeBuild, commit?:
     if (commit) {
       const content = runTool("git", ["show", `${commit}:${file}`], { cwd: root, encoding: "utf8" });
 
-      hash.update(`\0${file}\0`).update(content.replace(/\r\n/g, "\n"));
+      hash.update(`\0${file}\0`).update(content.replaceAll("\r\n", "\n"));
 
       continue;
     }
@@ -86,14 +86,14 @@ export function buildInputFingerprint(root: string, build: NativeBuild, commit?:
 
     if (!fs.lstatSync(absolute).isFile()) throw new Error("Native build inputs must be regular files");
 
-    hash.update(`\0${file}\0`).update(fs.readFileSync(absolute, "utf8").replace(/\r\n/g, "\n"));
+    hash.update(`\0${file}\0`).update(fs.readFileSync(absolute, "utf8").replaceAll("\r\n", "\n"));
   }
 
   return hash.digest("hex");
 }
 
 export function validateNativeVersion(root: string, build: NativeBuild, approved?: NativePackage): boolean {
-  if (approved && build.version === approved.version) {
+  if (approved?.version === build.version) {
     if (buildInputFingerprint(root, build) !== approved.reuseInputSha256) {
       throw new Error("Changed native build inputs require a newer Debian version");
     }

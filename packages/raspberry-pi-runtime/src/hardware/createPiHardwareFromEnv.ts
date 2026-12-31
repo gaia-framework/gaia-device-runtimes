@@ -39,7 +39,7 @@ function isRaspberryPi(): boolean {
 
   for (const modelPath of modelPaths) {
     try {
-      const model = fs.readFileSync(modelPath, "utf8").replace(/\0/g, "").toLowerCase();
+      const model = fs.readFileSync(modelPath, "utf8").replaceAll("\0", "").toLowerCase();
       if (model.includes("raspberry pi")) return true;
     } catch {
       // Continue to architecture fallback.

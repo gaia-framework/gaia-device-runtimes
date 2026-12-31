@@ -219,24 +219,24 @@ test("Pi WHIP helper timestamps access units and instruments Bookworm's internal
   assert.match(helper, /source_pad = parsed_caps\.get_static_pad\("src"\)/);
   assert.match(helper, /H264_VCL_NAL_TYPES = frozenset\(\(1, 2, 3, 4, 5, 19, 20, 21\)\)/);
   assert.match(helper, /nal_type = payload\[nal_header_index\] & 0x1F/);
-  assert.match(helper, /has_vcl = buffer_has_h264_vcl\(Gst, buffer\) if has_header_flag else True/);
+  assert.match(helper, /has_vcl = buffer_has_h264_vcl\(gst, buffer\) if has_header_flag else True/);
   assert.match(helper, /is_header_only = has_header_flag and has_vcl is False/);
-  assert.match(helper, /Gst\.util_uint64_scale\(frame_number, Gst\.SECOND, frame_rate\)/);
-  assert.match(helper, /Gst\.util_uint64_scale\(frame_number \+ 1, Gst\.SECOND, frame_rate\)/);
+  assert.match(helper, /gst\.util_uint64_scale\(frame_number, gst\.SECOND, frame_rate\)/);
+  assert.match(helper, /gst\.util_uint64_scale\(frame_number \+ 1, gst\.SECOND, frame_rate\)/);
   assert.match(helper, /buffer\.pts = frame_start/);
   assert.match(helper, /buffer\.dts = frame_start/);
   assert.match(helper, /buffer\.duration = 0 if is_header_only else frame_end - frame_start/);
-  assert.match(helper, /buffer\.has_flags\(Gst\.BufferFlags\.HEADER\)/);
+  assert.match(helper, /buffer\.has_flags\(gst\.BufferFlags\.HEADER\)/);
   assert.match(helper, /frame_number \+= 1/);
-  assert.match(helper, /source_pad\.add_probe\(Gst\.PadProbeType\.BUFFER, apply_timestamp\)/);
+  assert.match(helper, /source_pad\.add_probe\(gst\.PadProbeType\.BUFFER, apply_timestamp\)/);
   assert.ok(
     helper.indexOf("parser.link(parsed_caps)")
       < helper.indexOf("timestamp_access_units(Gst, parsed_caps, frame_rate)"),
   );
   assert.match(helper, /sink\.set_property\("do-retransmission", True\)/);
-  assert.doesNotMatch(helper, /Gst\.ElementFactory\.make\("rtprtxqueue"/);
+  assert.doesNotMatch(helper, /[gG]st\.ElementFactory\.make\("rtprtxqueue"/);
   assert.match(helper, /factory\.get_name\(\) != "rtprtxsend"/);
-  assert.match(helper, /Gst\.util_set_object_arg\(payloader, "aggregate-mode", "zero-latency"\)/);
+  assert.match(helper, /gst\.util_set_object_arg\(payloader, "aggregate-mode", "zero-latency"\)/);
   assert.match(helper, /element\.set_property\("max-size-time", 2000\)/);
   assert.match(helper, /sink\.get_by_name\("whip-webrtcbin"\)/);
   assert.match(helper, /rtpbin = webrtcbin\.get_by_name\("rtpbin"\)/);

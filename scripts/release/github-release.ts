@@ -129,7 +129,7 @@ export function reuseGitHubRelease(tag: string, directory: string): boolean {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const tag = process.env.RELEASE_TAG;
 
-  if (!tag || !/^(?:native-(?:bookworm|trixie)|raspberry-pi-runtime|arduino-serial-runtime|device-runtime-host)-v[0-9][a-zA-Z0-9.+~-]*$/.test(tag)) {
+  if (!tag || !/^(?:native-(?:bookworm|trixie)|raspberry-pi-runtime|arduino-serial-runtime|device-runtime-host)-v\d[a-zA-Z0-9.+~-]*$/.test(tag)) {
     throw new Error("Invalid release tag");
   }
 
