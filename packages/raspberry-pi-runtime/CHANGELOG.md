@@ -1,5 +1,11 @@
 # @gaia-framework/raspberry-pi-runtime
 
+## 1.0.3
+
+### Patch Changes
+
+- 5d05ad4: Keep Raspberry Pi device detection, GPIO input settings and camera error handling consistent while simplifying the hardware adapters. Keep the host CLI’s exit status and error messages intact while awaiting startup.
+
 ## 1.0.2
 
 ### Patch Changes
