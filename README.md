@@ -13,7 +13,7 @@ Run a Raspberry Pi or USB-connected Arduino as a device on a [GAIA Framework](ht
 
 ## Install the device host
 
-Version **1.0.0** of the host and both runtimes is available on public npm. To run a Pi or USB-connected Arduino, install the host on the computer connected to the device. It includes both runtime packages.
+Install the device host on the Raspberry Pi or the computer connected to the Arduino over USB. The host includes both runtime packages.
 
 With Node.js 24 and Corepack, run these commands in an empty directory:
 
@@ -21,14 +21,14 @@ With Node.js 24 and Corepack, run these commands in an empty directory:
 corepack enable
 corepack yarn@4.12.0 init
 yarn config set nodeLinker node-modules
-yarn add --exact @gaia-framework/device-runtime-host@1.0.0
+yarn add --exact @gaia-framework/device-runtime-host
 ```
 
 Run `yarn gaia-device` to see the supported runtimes. For enrollment and startup, follow the [installation guide](docs/installation.md#install-a-released-host). To work on the source, use the [fresh-clone instructions](docs/installation.md#from-a-fresh-clone).
 
 **Standalone** means you can run the device-side launcher without an application checkout. You still need a compatible GAIA backend for enrollment and remote control. An application can instead register the same runtimes in its own launcher. Run only one process per credential.
 
-See the [overall releases](https://github.com/gaia-framework/gaia-device-runtimes/releases/latest) for the shipped component versions and installation links.
+Yarn pins the latest stable host version in `package.json`. For a specific platform release, use the host version in its [component table](https://github.com/gaia-framework/gaia-device-runtimes/releases).
 
 ## Packages
 

@@ -2,14 +2,16 @@
 
 ## Install a released host
 
-The device host **1.0.0** is available on public npm and includes the Raspberry Pi and Arduino serial runtimes. On the computer that will run the host, install Node.js 24 with Corepack. In an empty directory, initialize a Yarn 4.12.0 project and install the host:
+The device host on public npm includes the Raspberry Pi and Arduino serial runtimes. Install Node.js 24 with Corepack on the computer that will run the host. In an empty directory, run these commands to pin the latest stable host version.
 
 ```sh
 corepack enable
 corepack yarn@4.12.0 init
 yarn config set nodeLinker node-modules
-yarn add --exact @gaia-framework/device-runtime-host@1.0.0
+yarn add --exact @gaia-framework/device-runtime-host
 ```
+
+To reproduce a specific [platform release](https://github.com/gaia-framework/gaia-device-runtimes/releases), find `device-runtime-host` in its component table and append `@<host-version>` to the package name in the last command. The host and platform have separate version numbers.
 
 Run `yarn gaia-device` to check the installation before connecting a board. With no command, it prints usage and the supported runtimes (`arduino`, `linux`, `pi`) and exits with a usage error.
 
